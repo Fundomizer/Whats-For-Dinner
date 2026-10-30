@@ -52,10 +52,20 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
               onDestinationSelected: onNavigationSelect,
               navigationDestinations: _navigationButtons,
             ),
+            VerticalDivider(thickness: 1, width: 1),
             Expanded(
-              child: Scaffold(
-                appBar: AppBar(title: Text("Test")),
-                body: _screens[_index],
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Scaffold(
+                  appBar: AppBar(
+                    title: Text("Test"),
+                    bottom: PreferredSize(
+                      preferredSize: Size.fromHeight(1.0),
+                      child: Divider(height: 1, thickness: 1),
+                    ),
+                  ),
+                  body: _screens[_index],
+                ),
               ),
             ),
           ],
