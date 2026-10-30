@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/screens/explore_screen.dart';
 import 'package:whatsfordinner/screens/home_screen.dart';
+import 'package:whatsfordinner/screens/roulette_screen.dart';
+import 'package:whatsfordinner/screens/settings_screen.dart';
 import 'package:whatsfordinner/widgets/sidebar.dart';
 
 class AdaptiveLayout extends StatefulWidget {
@@ -10,21 +13,31 @@ class AdaptiveLayout extends StatefulWidget {
 }
 
 class _AdaptiveLayoutState extends State<AdaptiveLayout> {
-  int index = 0;
+  int _index = 0;
   final List<NavigationRailDestination> _navigationButtons = [
     NavigationRailDestination(icon: Icon(Icons.home), label: Text("Home")),
     NavigationRailDestination(
-      icon: Icon(Icons.pallet),
+      icon: Icon(
+        Icons.shuffle,
+      ), // TODO change icon to look like a roulette later on
       label: Text("Random Dish"),
     ),
     NavigationRailDestination(
-      icon: Icon(Icons.image_search),
+      icon: Icon(
+        Icons.explore,
+      ), // TODO change this to a proper recipe search icon later on
       label: Text("Online Dishes"),
     ),
     NavigationRailDestination(
       icon: Icon(Icons.settings),
       label: Text("Settings"),
     ),
+  ];
+  final List<Widget> _screens = [
+    HomeScreen(),
+    RouletteScreen(),
+    ExploreScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -35,14 +48,14 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
           mainAxisSize: MainAxisSize.max,
           children: [
             Sidebar(
-              selectedIndex: index,
+              selectedIndex: _index,
               onDestinationSelected: onNavigationSelect,
               navigationDestinations: _navigationButtons,
             ),
             Expanded(
               child: Scaffold(
                 appBar: AppBar(title: Text("Test")),
-                body: HomeScreen(),
+                body: _screens[_index],
               ),
             ),
           ],
@@ -53,8 +66,8 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
 
   void onNavigationSelect(int index) {
     setState(() {
-      this.index = index;
-      print("Navigating to index: $this.$index");
+      _index = index;
+      print("Navigating to index: .$_index");
     });
   }
 }
