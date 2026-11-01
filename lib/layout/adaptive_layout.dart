@@ -77,7 +77,6 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   void onNavigationSelect(int index) {
     setState(() {
       _index = index;
-      print("Navigating to index: .$_index");
     });
   }
 }

@@ -16,8 +16,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.initState();
 
     _viewModel = DishViewModel();
-    print("View Model intialised as ${_viewModel.runtimeType}");
-    print("Dishes: ${_viewModel.dishes}");
   }
 
   @override
