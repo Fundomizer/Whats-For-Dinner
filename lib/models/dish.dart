@@ -12,12 +12,10 @@ class Dish {
   });
 
   static Dish fromJson(Map<String, dynamic> json) {
-    final meal = json["meals"][0];
-
     return Dish(
-      dishId: int.parse(meal["idMeal"]),
-      name: meal["strMeal"],
-      instruction: meal["strInstructions"],
+      dishId: int.parse(json["idMeal"]),
+      name: json["strMeal"],
+      instruction: json["strInstructions"],
     );
   }
 }
