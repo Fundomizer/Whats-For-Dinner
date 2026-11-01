@@ -54,18 +54,18 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
             ),
             VerticalDivider(thickness: 1, width: 1),
             Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Scaffold(
-                  appBar: AppBar(
-                    title: Text("Test"),
-                    bottom: PreferredSize(
-                      preferredSize: Size.fromHeight(1.0),
-                      child: Divider(height: 1, thickness: 1),
-                    ),
+              child: Scaffold(
+                appBar: AppBar(
+                  title: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    child: Text("Test"),
                   ),
-                  body: _screens[_index],
+                  bottom: PreferredSize(
+                    preferredSize: Size.fromHeight(1.0),
+                    child: Divider(height: 1, thickness: 1),
+                  ),
                 ),
+                body: _screens[_index],
               ),
             ),
           ],
