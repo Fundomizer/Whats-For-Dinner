@@ -14,7 +14,8 @@ class MealDBService {
   }
 
   /// Fetches one dish based on the ID
-  Future<Dish> fetchMealDbDish(String id) async {
+  /// TODO needs fixing
+  Future<dynamic> fetchMealDbDish(String id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
 
     final response = await http.get(uri);
@@ -25,24 +26,27 @@ class MealDBService {
 
     final data = json.decode(response.body) as Map<String, dynamic>;
 
-    final Dish object = Dish.fromJson(data);
+    final Dish object = Dish.fromJson(data["meal"[0]]);
 
     return object;
   }
 
   /// Fetches dishes based on the country, defaults to Philippine dishes.
 
-  Future<List<Dish>> fetchMealDbDishes({
-    Country area = Country.philippines,
-  }) async {
+  Future<List<Dish>> fetchMealDbDishes(Country area) async {
     final uri = Uri.parse("${baseUri}/filter.php?a=${area.country}");
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {
       throw HttpException("HTTP error: ${response.body}");
     }
+    
     final data = json.decode(response.body) as Map<String, dynamic>;
-    final dishes = data["meals"];
+    final meals = data["meals"] as List<dynamic>;
+    final dishes = meals.map((meal) {
+      return Dish.fromJson(meal as Map<String, dynamic>);
+    }).toList();
+
     return dishes;
   }
 }
