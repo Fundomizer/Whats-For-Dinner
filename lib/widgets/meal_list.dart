@@ -8,8 +8,20 @@ class MealList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      children: <Widget>[for (final dish in dishes) MealListItem(dish: dish)],
+    return ListView.separated(
+      itemBuilder: (context, index) {
+        final dish = dishes[index];
+
+        return MealListItem(dish: dish);
+      },
+      separatorBuilder: (context, index) {
+        return Padding(
+          padding: EdgeInsetsGeometry.symmetric(vertical: 3),
+          child: Divider(height: 1, thickness: 1),
+        );
+      },
+      itemCount: dishes.length,
+      padding: EdgeInsets.symmetric(vertical: 16),
     );
   }
 }
@@ -22,6 +34,7 @@ class MealListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      leading: (dish.imageUri != null) ? Image.network(dish.imageUri!) : null,
       title: Text(dish.name),
       subtitle: (dish.instruction != null) ? Text(dish.instruction!) : null,
     );

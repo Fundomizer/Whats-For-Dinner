@@ -3,12 +3,14 @@ class Dish {
   String name;
   String? description;
   String? instruction;
+  String? imageUri;
 
   Dish({
     required this.dishId,
     required this.name,
     this.description,
     this.instruction,
+    this.imageUri,
   });
 
   static Dish fromJson(Map<String, dynamic> json) {
@@ -16,6 +18,7 @@ class Dish {
       dishId: int.parse(json["idMeal"]),
       name: json["strMeal"],
       instruction: json["strInstructions"],
+      imageUri: json["strMealThumb"],
     );
   }
 }

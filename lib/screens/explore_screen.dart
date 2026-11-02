@@ -20,17 +20,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, child) {
-        if (_viewModel.isLoading) {
-          return CircularProgressIndicator();
-        } else if (_viewModel.error != null) {
-          return Text("Error ${_viewModel.error}");
-        } else if (_viewModel.dishes != null) {
-          return MealList(dishes: _viewModel.dishes);
-        }
-      },
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, child) {
+                if (_viewModel.isLoading) {
+                  return SizedBox.fromSize(
+                    size: Size(50, 50),
+                    child: CircularProgressIndicator(),
+                  );
+                } else if (_viewModel.error != null) {
+                  return Text("Error ${_viewModel.error}");
+                } else if (_viewModel.dishes != null) {
+                  return MealList(dishes: _viewModel.dishes);
+                }
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
