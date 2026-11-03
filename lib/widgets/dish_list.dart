@@ -27,7 +27,7 @@ class DishList extends StatelessWidget {
 }
 
 class DishListItem extends StatelessWidget {
-  final Dish dish;
+  final DishPreview dish;
 
   const DishListItem({super.key, required this.dish});
 
@@ -36,12 +36,12 @@ class DishListItem extends StatelessWidget {
     return ListTile(
       leading: (dish.imageUri != null)
           ? FadeInImage.assetNetwork(
-              placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
+              placeholder:
+                  "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
               image: dish.imageUri!,
             )
           : null,
       title: Text(dish.name),
-      subtitle: (dish.instruction != null) ? Text(dish.instruction!) : null,
     );
   }
 }

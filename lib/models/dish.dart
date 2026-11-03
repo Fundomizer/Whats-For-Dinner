@@ -23,12 +23,23 @@ class Dish {
   }
 }
 
-class Ingredient {
+/// Lightweight copy of the Dish object.
+/// This will be used for displaying the list
+/// of dish items when browsing for a dish
+class DishPreview {
+  int dishId;
   String name;
-  int amount;
-  String type;
+  String? imageUri;
 
-  Ingredient({required this.name, required this.amount, required this.type});
+  DishPreview({required this.dishId, required this.name, this.imageUri});
+
+  static DishPreview fromJson(Map<String, dynamic> json) {
+    return DishPreview(
+      dishId: int.parse(json["idMeal"]),
+      name: json["strMeal"],
+      imageUri: json["strMealThumb"],
+    );
+  }
 }
 
 /// Built in categories taken from [TheMealDB](https://www.themealdb.com/). Modify this to add in new categories
@@ -250,4 +261,12 @@ enum Country {
   final String country;
 
   const Country(this.area, this.country);
+}
+
+class Ingredient {
+  String name;
+  int amount;
+  String type;
+
+  Ingredient({required this.name, required this.amount, required this.type});
 }

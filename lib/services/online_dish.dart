@@ -31,20 +31,20 @@ class MealDBService {
     return object;
   }
 
-  /// Fetches dishes based on the country, defaults to Philippine dishes.
-
-  Future<List<Dish>> fetchMealDbDishes(Country area) async {
-    final uri = Uri.parse("${baseUri}/filter.php?a=${area.country}");
+  /// Fetches a list of dish/meals based on the country
+  Future<List<DishPreview>> fetchMealDbDishes(Country area) async {
+    final uri = Uri.parse("$baseUri/filter.php?a=${area.country}");
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {
       throw HttpException("HTTP error: ${response.body}");
     }
-    
-    final data = json.decode(response.body) as Map<String, dynamic>;
-    final meals = data["meals"] as List<dynamic>;
-    final dishes = meals.map((meal) {
-      return Dish.fromJson(meal as Map<String, dynamic>);
+
+    final Map<String, dynamic> data =
+        json.decode(response.body) as Map<String, dynamic>;
+    final List<dynamic> meals = data["meals"] as List<dynamic>;
+    final  dishes = meals.map((meal) {
+      return DishPreview.fromJson(meal as Map<String, dynamic>);
     }).toList();
 
     return dishes;

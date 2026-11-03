@@ -5,7 +5,7 @@ import 'package:whatsfordinner/models/dish.dart';
 import 'package:whatsfordinner/services/online_dish.dart';
 
 class DishViewModel extends ChangeNotifier {
-  List<Dish> dishes = [];
+  List<DishPreview> dishes = [];
   Exception? error;
   bool isLoading;
   late MealDBService service = MealDBService();
