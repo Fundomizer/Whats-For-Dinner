@@ -34,7 +34,12 @@ class MealListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: (dish.imageUri != null) ? Image.network(dish.imageUri!) : null,
+      leading: (dish.imageUri != null)
+          ? FadeInImage.assetNetwork(
+              placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
+              image: dish.imageUri!,
+            )
+          : null,
       title: Text(dish.name),
       subtitle: (dish.instruction != null) ? Text(dish.instruction!) : null,
     );
