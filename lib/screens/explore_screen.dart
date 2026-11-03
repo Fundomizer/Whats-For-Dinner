@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsfordinner/view_model/dish_view_model.dart';
 import 'package:whatsfordinner/widgets/dish_list.dart';
 
@@ -84,7 +85,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 } else if (_viewModel.error != null) {
                   return Text("Error ${_viewModel.error}");
                 } else if (_viewModel.dishes.isEmpty) {
-                  return Text("Wow such empty");
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset("lib/assets/icons/dog_empty.svg"),
+                      Text("Wow such empty"),
+                    ],
+                  );
                 }
                 return DishList(dishes: _viewModel.dishes);
               },
