@@ -22,37 +22,56 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SearchAnchor(
-          builder: (BuildContext context, SearchController controller) {
-            return SearchBar(
-              controller: controller,
-              leading: Icon(Icons.search),
-              padding: WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: 20),
-              ),
-              trailing: <Widget>[
-                IconButton(
-                  onPressed: () {
-                    controller.clear();
-                  },
-                  icon: Icon(Icons.close),
+        Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsGeometry.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
                 ),
-              ],
-              shadowColor: WidgetStatePropertyAll(Colors.transparent),
-              onSubmitted: (value) {
-                value = value.trim();
-                print("Searching for the following: $value");
-                _viewModel.loadDishByName(dishName: value);
-              },
-            );
-          },
-          suggestionsBuilder:
-              (BuildContext context, SearchController controller) {
-                return []; // TODO Add in a way to get the recent searches
-              },
+                child: SearchAnchor(
+                  builder: (BuildContext context, SearchController controller) {
+                    return SearchBar(
+                      controller: controller,
+                      leading: Icon(Icons.search),
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 20),
+                      ),
+                      trailing: <Widget>[
+                        IconButton(
+                          onPressed: () {
+                            controller.clear();
+                            _viewModel.loadDishByCountry();
+                          },
+                          icon: Icon(Icons.close),
+                        ),
+                      ],
+                      shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                      onSubmitted: (value) {
+                        value = value.trim();
+                        _viewModel.loadDishByName(dishName: value);
+                      },
+                      onChanged: (value) {
+                        value = value.trim();
+                        if (value.isEmpty) {
+                          _viewModel.loadDishByCountry();
+                        }
+                      },
+                    );
+                  },
+                  suggestionsBuilder:
+                      (BuildContext context, SearchController controller) {
+                        return []; // TODO Add in a way to get the recent searches
+                      },
+                ),
+              ),
+            ),
+          ],
         ),
 
         Expanded(
+          // Visual logic, displays what is inside _viewModel.dishes
           child: Center(
             child: ListenableBuilder(
               listenable: _viewModel,
@@ -67,7 +86,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 } else if (_viewModel.dishes.isEmpty) {
                   return Text("Wow such empty");
                 }
-                  return DishList(dishes: _viewModel.dishes);
+                return DishList(dishes: _viewModel.dishes);
               },
             ),
           ),
