@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/view_model/dish_view_model.dart';
-import 'package:whatsfordinner/widgets/meal_list.dart';
+import 'package:whatsfordinner/widgets/dish_list.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -35,7 +35,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 } else if (_viewModel.error != null) {
                   return Text("Error ${_viewModel.error}");
                 } else if (_viewModel.dishes != null) {
-                  return MealList(dishes: _viewModel.dishes);
+                  return DishList(dishes: _viewModel.dishes);
                 }
               },
             ),

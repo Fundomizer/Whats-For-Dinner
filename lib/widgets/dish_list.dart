@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/models/dish.dart';
 
-class MealList extends StatelessWidget {
+class DishList extends StatelessWidget {
   final List<dynamic> dishes;
 
-  MealList({required this.dishes});
+  DishList({required this.dishes});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +12,7 @@ class MealList extends StatelessWidget {
       itemBuilder: (context, index) {
         final dish = dishes[index];
 
-        return MealListItem(dish: dish);
+        return DishListItem(dish: dish);
       },
       separatorBuilder: (context, index) {
         return Padding(
@@ -26,10 +26,10 @@ class MealList extends StatelessWidget {
   }
 }
 
-class MealListItem extends StatelessWidget {
+class DishListItem extends StatelessWidget {
   final Dish dish;
 
-  const MealListItem({super.key, required this.dish});
+  const DishListItem({super.key, required this.dish});
 
   @override
   Widget build(BuildContext context) {
