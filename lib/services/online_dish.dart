@@ -15,7 +15,7 @@ class MealDBService {
 
   /// Fetches one dish based on the ID
   /// TODO needs fixing
-  Future<dynamic> fetchMealDbDish(String id) async {
+  Future<dynamic> fetchById(String id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
 
     final response = await http.get(uri);
@@ -32,7 +32,7 @@ class MealDBService {
   }
 
   /// Fetches a list of dish/meals based on the country
-  Future<List<DishPreview>> fetchMealDbDishes(Country area) async {
+  Future<List<DishPreview>> fetchByArea(Country area) async {
     final url = Uri.parse("$baseUri/filter.php?a=${area.country}");
     final response = await http.get(url);
 

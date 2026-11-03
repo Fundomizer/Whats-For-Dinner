@@ -20,7 +20,7 @@ class DishViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      dishes = await _service.fetchMealDbDishes(area);
+      dishes = await _service.fetchByArea(area);
     } on HttpException catch (e) {
       // TODO add proper exception handling here later on
       error = e;
