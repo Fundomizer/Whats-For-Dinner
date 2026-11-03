@@ -8,7 +8,7 @@ class DishViewModel extends ChangeNotifier {
   List<DishPreview> dishes = [];
   Exception? error;
   bool isLoading;
-  late MealDBService service = MealDBService();
+  late final MealDBService _service = MealDBService();
 
   DishViewModel({this.error, this.isLoading = false}) {
     loadDishByCountry();
@@ -20,9 +20,26 @@ class DishViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      dishes = await service.fetchMealDbDishes(area);
+      dishes = await _service.fetchMealDbDishes(area);
     } on HttpException catch (e) {
       // TODO add proper exception handling here later on
+      error = e;
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> loadDishByName({String dishName = ""}) async {
+    dishName = dishName.trim();
+
+    isLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      dishes = await _service.fetchByName(dishName);
+    } on HttpException catch (e) {
       error = e;
     }
 

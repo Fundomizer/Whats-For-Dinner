@@ -22,6 +22,36 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        SearchAnchor(
+          builder: (BuildContext context, SearchController controller) {
+            return SearchBar(
+              controller: controller,
+              leading: Icon(Icons.search),
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 20),
+              ),
+              trailing: <Widget>[
+                IconButton(
+                  onPressed: () {
+                    controller.clear();
+                  },
+                  icon: Icon(Icons.close),
+                ),
+              ],
+              shadowColor: WidgetStatePropertyAll(Colors.transparent),
+              onSubmitted: (value) {
+                value = value.trim();
+                print("Searching for the following: $value");
+                _viewModel.loadDishByName(dishName: value);
+              },
+            );
+          },
+          suggestionsBuilder:
+              (BuildContext context, SearchController controller) {
+                return []; // TODO Add in a way to get the recent searches
+              },
+        ),
+
         Expanded(
           child: Center(
             child: ListenableBuilder(
@@ -34,9 +64,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   );
                 } else if (_viewModel.error != null) {
                   return Text("Error ${_viewModel.error}");
-                } else if (_viewModel.dishes != null) {
-                  return DishList(dishes: _viewModel.dishes);
+                } else if (_viewModel.dishes.isEmpty) {
+                  return Text("Wow such empty");
                 }
+                  return DishList(dishes: _viewModel.dishes);
               },
             ),
           ),

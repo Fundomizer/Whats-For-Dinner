@@ -33,8 +33,8 @@ class MealDBService {
 
   /// Fetches a list of dish/meals based on the country
   Future<List<DishPreview>> fetchMealDbDishes(Country area) async {
-    final uri = Uri.parse("$baseUri/filter.php?a=${area.country}");
-    final response = await http.get(uri);
+    final url = Uri.parse("$baseUri/filter.php?a=${area.country}");
+    final response = await http.get(url);
 
     if (response.statusCode != 200) {
       throw HttpException("HTTP error: ${response.body}");
@@ -43,7 +43,31 @@ class MealDBService {
     final Map<String, dynamic> data =
         json.decode(response.body) as Map<String, dynamic>;
     final List<dynamic> meals = data["meals"] as List<dynamic>;
-    final  dishes = meals.map((meal) {
+    final dishes = meals.map((meal) {
+      return DishPreview.fromJson(meal as Map<String, dynamic>);
+    }).toList();
+
+    return dishes;
+  }
+
+  Future<List<DishPreview>> fetchByName(String dishName) async {
+    final url = Uri.parse("$baseUri/search.php?s=$dishName");
+    final response = await http.get(url);
+
+    if (response.statusCode != 200) {
+      throw HttpException("HTTP error: ${response.body}");
+    }
+
+    final Map<String, dynamic> data =
+        json.decode(response.body) as Map<String, dynamic>;
+
+    late dynamic dishes;
+    if (data["meals"] == null) {
+      return dishes = List<DishPreview>.empty();
+    }
+
+    final List<dynamic> meals = data["meals"] as List<dynamic>;
+    dishes = meals.map((meal) {
       return DishPreview.fromJson(meal as Map<String, dynamic>);
     }).toList();
 
