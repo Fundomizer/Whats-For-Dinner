@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:whatsfordinner/models/dish.dart';
+import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/dish_view_model.dart';
 import 'package:whatsfordinner/widgets/dish_list.dart';
 
@@ -93,7 +95,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ],
                   );
                 }
-                return DishList(dishes: _viewModel.dishes);
+                return DishList(
+                  dishes: _viewModel.dishes,
+                  onDishTap: (dishPreview) {
+                    // _viewModel.navigateToDish(dish.dishId.toString());
+                    _viewModel.loadDishById(dishPreview.dishId);
+                    final Dish dish = _viewModel.dish;
+
+                    Navigator.pushNamed(
+                      context,
+                      Routes.dishDetailsScreen.path,
+                      arguments: dish,
+                    );
+                  },
+                );
               },
             ),
           ),

@@ -23,9 +23,7 @@ class Dish {
       // TODO add in description here later on, or adjust the data model
       instruction: json["strInstructions"],
       imageUri: json["strMealThumb"],
-      area: Country.fromString(
-        json["strArea"],
-      ),
+      area: Country.fromString(json["strArea"]),
       categories: DishCategories.fromString(json["strCategory"]),
     );
   }

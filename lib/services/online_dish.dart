@@ -17,18 +17,15 @@ class MealDBService {
   /// TODO needs fixing
   Future<dynamic> fetchById(String id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
-
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {
       throw HttpException("HTTP error: ${response.body}");
     }
-
     final data = json.decode(response.body) as Map<String, dynamic>;
-
-    final Dish object = Dish.fromJson(data["meal"[0]]);
-
-    return object;
+    final object = data["meals"][0];
+    final dish = Dish.fromJson(object);
+    return dish;
   }
 
   /// Fetches a list of dish/meals based on the country

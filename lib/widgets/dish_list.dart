@@ -3,8 +3,9 @@ import 'package:whatsfordinner/models/dish.dart';
 
 class DishList extends StatelessWidget {
   final List<dynamic> dishes;
+  final void Function(DishPreview dish)? onDishTap;
 
-  DishList({required this.dishes});
+  DishList({required this.dishes, this.onDishTap});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +13,10 @@ class DishList extends StatelessWidget {
       itemBuilder: (context, index) {
         final dish = dishes[index];
 
-        return DishListItem(dish: dish);
+        return _DishListItem(
+          dish: dish,
+          onTap: (onDishTap == null) ? null : () => onDishTap!(dish),
+        );
       },
       separatorBuilder: (context, index) {
         return Padding(
@@ -26,10 +30,11 @@ class DishList extends StatelessWidget {
   }
 }
 
-class DishListItem extends StatelessWidget {
+class _DishListItem extends StatelessWidget {
   final DishPreview dish;
+  final VoidCallback? onTap;
 
-  const DishListItem({super.key, required this.dish});
+  const _DishListItem({super.key, required this.dish, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,7 @@ class DishListItem extends StatelessWidget {
             )
           : null,
       title: Text(dish.name),
+      onTap: onTap,
     );
   }
 }

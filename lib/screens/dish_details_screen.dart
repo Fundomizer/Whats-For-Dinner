@@ -7,30 +7,28 @@ class DishDetailsScreen extends StatefulWidget {
   const DishDetailsScreen({super.key, required this.dish});
 
   @override
-  State<StatefulWidget> createState() => _DishDetailsScreenState(dish);
+  State<StatefulWidget> createState() => _DishDetailsScreenState();
 }
 
 class _DishDetailsScreenState extends State<DishDetailsScreen> {
-  final Dish _dish;
-
-  _DishDetailsScreenState(this._dish);
-
   @override
   Widget build(BuildContext context) {
+    final Dish dish = widget.dish;
+
     return Column(
       spacing: 5.0,
       children: [
-        if (_dish.imageUri != null)
+        if (dish.imageUri != null)
           FadeInImage.assetNetwork(
             placeholder:
                 "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-            image: _dish.imageUri!,
+            image: dish.imageUri!,
           ),
-        Text(_dish.name),
-        if (_dish.area?.country != null) Chip(label: Text(_dish.area!.country)),
-        if (_dish.categories?.name != null)
-          Chip(label: Text(_dish.categories!.name)),
-        if (_dish.instruction != null) Text("${_dish.instruction}"),
+        Text(dish.name),
+        if (dish.area?.country != null) Chip(label: Text(dish.area!.country)),
+        if (dish.categories?.name != null)
+          Chip(label: Text(dish.categories!.name)),
+        if (dish.instruction != null) Text("${dish.instruction}"),
       ],
     );
   }
