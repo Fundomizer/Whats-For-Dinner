@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/screens/explore_screen.dart';
 import 'package:whatsfordinner/screens/home_screen.dart';
 import 'package:whatsfordinner/screens/roulette_screen.dart';
@@ -14,15 +15,9 @@ class AdaptiveLayout extends StatefulWidget {
 
 class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   int _index = 0;
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
-  final List<Widget> _screens = [
-    HomeScreen(),
-    RouletteScreen(),
-    ExploreScreen(),
-    SettingsScreen(),
-  ];
-
-  final List<String> _screen_labels = [
+  final List<String> _screenLabels = [
     "Home",
     "Random Dish",
     "Online Dishes",
@@ -38,25 +33,40 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
     _navigationButtons = [
       NavigationRailDestination(
         icon: Icon(Icons.home),
-        label: Text(_screen_labels.elementAt(0)),
+        label: Text(_screenLabels.elementAt(0)),
       ),
       NavigationRailDestination(
         icon: Icon(
           Icons.shuffle,
         ), // TODO change icon to look like a roulette later on
-        label: Text(_screen_labels.elementAt(1)),
+        label: Text(_screenLabels.elementAt(1)),
       ),
       NavigationRailDestination(
         icon: Icon(
           Icons.explore,
         ), // TODO change this to a proper recipe search icon later on
-        label: Text(_screen_labels.elementAt(2)),
+        label: Text(_screenLabels.elementAt(2)),
       ),
       NavigationRailDestination(
         icon: Icon(Icons.settings), // TODO c
-        label: Text(_screen_labels.elementAt(3)),
+        label: Text(_screenLabels.elementAt(3)),
       ),
     ];
+  }
+
+  void onNavigationSelect(int index) {
+    final List<String> sideBarRoutes = [
+      Routes.homeScreen.path,
+      Routes.rouletteScreen.path,
+      Routes.exploreScreen.path,
+      Routes.settingsScreen.path,
+    ];
+
+    setState(() {
+      _index = index;
+    });
+
+    _navigatorKey.currentState?.pushNamed(sideBarRoutes[_index]);
   }
 
   @override
@@ -77,25 +87,22 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
                 appBar: AppBar(
                   title: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Text(_screen_labels.elementAt(_index)),
+                    child: Text(_screenLabels.elementAt(_index)),
                   ),
                   bottom: PreferredSize(
                     preferredSize: Size.fromHeight(1.0),
                     child: Divider(height: 1, thickness: 1),
                   ),
                 ),
-                body: _screens[_index],
+                body: Navigator(
+                  key: _navigatorKey,
+                  onGenerateRoute: AppRouter.generateRoutes,
+                ),
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  void onNavigationSelect(int index) {
-    setState(() {
-      _index = index;
-    });
   }
 }
