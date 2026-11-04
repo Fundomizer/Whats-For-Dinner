@@ -1,24 +1,32 @@
 class Dish {
   int dishId;
   String name;
-  String? description;
+  String? description; // TODO this will be for the personal dishes listed down
   String? instruction;
   String? imageUri;
-
+  Country? area;
+  DishCategories? categories;
   Dish({
     required this.dishId,
     required this.name,
     this.description,
     this.instruction,
     this.imageUri,
+    this.area,
+    this.categories,
   });
 
   static Dish fromJson(Map<String, dynamic> json) {
     return Dish(
       dishId: int.parse(json["idMeal"]),
       name: json["strMeal"],
+      // TODO add in description here later on, or adjust the data model
       instruction: json["strInstructions"],
       imageUri: json["strMealThumb"],
+      area: Country.fromString(
+        json["strArea"],
+      ),
+      categories: DishCategories.fromString(json["strCategory"]),
     );
   }
 }
@@ -44,23 +52,39 @@ class DishPreview {
 
 /// Built in categories taken from [TheMealDB](https://www.themealdb.com/). Modify this to add in new categories
 enum DishCategories {
-  beef,
-  chicken,
-  dessert,
-  lamb,
-  miscellaneous,
-  pasta,
-  pork,
-  seafood,
-  sidedish,
-  starter,
-  vegan,
-  vegetarian,
-  breakfast,
-  goat,
+  beef('Beef'),
+  chicken('Chicken'),
+  dessert('Dessert'),
+  lamb('Lamb'),
+  miscellaneous('Miscellaneous'),
+  pasta('Pasta'),
+  pork('Pork'),
+  seafood('Seafood'),
+  sidedish('Side'),
+  starter('Starter'),
+  vegan('Vegan'),
+  vegetarian('Vegetarian'),
+  breakfast('Breakfast'),
+  goat('Goat');
+
+  final String category;
+
+  DishCategories(this.category);
+
+  static DishCategories? fromString(String? value) {
+    if (value == null) return null;
+
+    for (final dishCategory in DishCategories.values) {
+      if (dishCategory.category.toLowerCase() == value.toLowerCase()) {
+        return dishCategory;
+      }
+    }
+    return null;
+  }
 }
 
 enum Country {
+  // TODO might be a better idea to make this dynamic, like make the creation of country enum dynamic
   afghanistan('Afghan', 'Afghanistan'),
   albania('Albanian', 'Albania'),
   algeria('Algerian', 'Algeria'),
@@ -261,6 +285,21 @@ enum Country {
   final String country;
 
   const Country(this.area, this.country);
+
+  /// Returns a Country enum based on the name of the country.
+  /// e.g. "Japan", "America", "Turkey", "Philippines", etc.
+  static Country? fromString(String? area) {
+    // TODO this does not account for the "country" value being different from the area
+    if (area == null) return null;
+
+    for (final country in Country.values) {
+      if (country.area.toLowerCase() == area.toLowerCase()) {
+        return country;
+      }
+    }
+
+    return null;
+  }
 }
 
 class Ingredient {
