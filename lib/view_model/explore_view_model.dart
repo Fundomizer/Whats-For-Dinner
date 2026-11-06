@@ -14,15 +14,6 @@ class DishViewModel extends ChangeNotifier {
   DishViewModel({this.error, this.isLoading = false}) {
     loadDishByCountry();
   }
-  Future<void> loadDishById(int dishId) async {
-    try {
-      dish = await _service.fetchById(dishId.toString());
-      print("Fetched dish: $dish");
-    } on HttpException catch (e) {
-      // TODO add proper exception handling here later on
-      error = e;
-    }
-  }
 
   Future<void> loadDishByCountry({Country area = Country.philippines}) async {
     isLoading = true;
@@ -33,6 +24,9 @@ class DishViewModel extends ChangeNotifier {
       dishes = await _service.fetchByArea(area);
     } on HttpException catch (e) {
       // TODO add proper exception handling here later on
+      error = e;
+    } on Exception catch (e) {
+      // Unseen errors here
       error = e;
     }
 
@@ -50,6 +44,9 @@ class DishViewModel extends ChangeNotifier {
     try {
       dishes = await _service.fetchByName(dishName);
     } on HttpException catch (e) {
+      error = e;
+    } on Exception catch (e) {
+      // Unseen errors here
       error = e;
     }
 
