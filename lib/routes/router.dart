@@ -35,7 +35,6 @@ enum Routes {
 
 class AppRouter {
   static Route<dynamic> generateRoutes(RouteSettings settings) {
-
     final Routes? path = Routes.fromString(settings.name);
     switch (path) {
       case Routes.exploreScreen:
@@ -57,16 +56,8 @@ class AppRouter {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) {
-            final arguments = settings.arguments;
-
-            if (arguments is! Dish) {
-              throw ArgumentError(
-                'DishDetailsScreen requires a Dish argument.',
-              );
-            }
-
-            final dish = settings.arguments as Dish;
-            return DishDetailsScreen(dish: dish);
+            final dishId = settings.arguments as int;
+            return DishDetailsScreen(dishId: dishId);
           },
         );
       case Routes.homeScreen:

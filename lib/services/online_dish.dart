@@ -15,7 +15,7 @@ class MealDBService {
 
   /// Fetches one dish based on the ID
   /// TODO needs fixing
-  Future<dynamic> fetchById(String id) async {
+  Future<dynamic> fetchById(int id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
     final response = await http.get(uri);
 

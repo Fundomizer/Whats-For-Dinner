@@ -98,15 +98,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 return DishList(
                   dishes: _viewModel.dishes,
                   onDishTap: (dishPreview) {
-                    _viewModel.loadDishById(dishPreview.dishId);
-                    final Dish dish = _viewModel.dish;
-
-                    print("Navigating to dish details");
-
+                    final int dishId = dishPreview.dishId;
                     Navigator.pushNamed(
                       context,
                       Routes.dishDetailsScreen.path,
-                      arguments: dish,
+                      arguments: dishId,
                     );
                   },
                 );
