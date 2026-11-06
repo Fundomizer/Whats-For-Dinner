@@ -1,34 +1,69 @@
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/dish.dart';
+import 'package:whatsfordinner/view_model/dish_details_view_model.dart';
 
 class DishDetailsScreen extends StatefulWidget {
-  final Dish dish;
+  final int dishId;
 
-  const DishDetailsScreen({super.key, required this.dish});
+  const DishDetailsScreen({super.key, required this.dishId});
 
   @override
   State<StatefulWidget> createState() => _DishDetailsScreenState();
 }
 
 class _DishDetailsScreenState extends State<DishDetailsScreen> {
+  late final int _dishId;
+  late final DishDetailsViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _dishId = widget.dishId;
+    _viewModel = DishDetailsViewModel(dishId: _dishId);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Dish dish = widget.dish;
-
     return Column(
       spacing: 5.0,
       children: [
-        if (dish.imageUri != null)
-          FadeInImage.assetNetwork(
-            placeholder:
-                "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-            image: dish.imageUri!,
+        Expanded(
+          child: Center(
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, child) {
+                if (_viewModel.isLoading) {
+                  return SizedBox.fromSize(
+                    size: Size(50, 50),
+                    child: CircularProgressIndicator(),
+                  );
+                } else if (_viewModel.error != null) {
+                  return Text("Error ${_viewModel.error}");
+                }
+
+                return Column(
+                  children: [
+                    if (_viewModel.dish!.imageUri != null)
+                      SizedBox.square(
+                        dimension: 150,
+                        child: FadeInImage.assetNetwork(
+                          placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
+                          image: _viewModel.dish!.imageUri!,
+                        ),
+                      ),
+
+                    Text(_viewModel.dish!.name),
+                    if (_viewModel.dish!.area?.country != null)
+                      Chip(label: Text(_viewModel.dish!.area!.country)),
+                    if (_viewModel.dish!.categories?.name != null)
+                      Chip(label: Text(_viewModel.dish!.categories!.name)),
+                    if (_viewModel.dish!.instruction != null)
+                      Text("${_viewModel.dish!.instruction}"),
+                  ],
+                );
+              },
+            ),
           ),
-        Text(dish.name),
-        if (dish.area?.country != null) Chip(label: Text(dish.area!.country)),
-        if (dish.categories?.name != null)
-          Chip(label: Text(dish.categories!.name)),
-        if (dish.instruction != null) Text("${dish.instruction}"),
+        ),
       ],
     );
   }
