@@ -40,25 +40,38 @@ class _DishDetailsScreenState extends State<DishDetailsScreen> {
                   return Text("Error ${_viewModel.error}");
                 }
 
-                return Column(
-                  children: [
-                    if (_viewModel.dish!.imageUri != null)
-                      SizedBox.square(
-                        dimension: 150,
-                        child: FadeInImage.assetNetwork(
-                          placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-                          image: _viewModel.dish!.imageUri!,
+                return Padding(
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  child: Column(
+                    spacing: 10,
+                    children: [
+                      if (_viewModel.dish!.imageUri != null)
+                        SizedBox.square(
+                          dimension: 150,
+                          child: FadeInImage.assetNetwork(
+                            placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
+                            image: _viewModel.dish!.imageUri!,
+                          ),
                         ),
+                      Text(_viewModel.dish!.name),
+                      Row(
+                        spacing: 5,
+                        children: [
+                          if (_viewModel.dish!.area?.country != null)
+                            Chip(label: Text(_viewModel.dish!.area!.country)),
+                          if (_viewModel.dish!.categories?.name != null)
+                            Chip(
+                              label: Text(_viewModel.dish!.categories!.name),
+                            ),
+                        ],
                       ),
-
-                    Text(_viewModel.dish!.name),
-                    if (_viewModel.dish!.area?.country != null)
-                      Chip(label: Text(_viewModel.dish!.area!.country)),
-                    if (_viewModel.dish!.categories?.name != null)
-                      Chip(label: Text(_viewModel.dish!.categories!.name)),
-                    if (_viewModel.dish!.instruction != null)
-                      Text("${_viewModel.dish!.instruction}"),
-                  ],
+                      if (_viewModel.dish!.instruction != null)
+                        Text("${_viewModel.dish!.instruction}"),
+                    ],
+                  ),
                 );
               },
             ),
