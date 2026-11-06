@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/routes/router.dart';
-import 'package:whatsfordinner/screens/explore_screen.dart';
-import 'package:whatsfordinner/screens/home_screen.dart';
-import 'package:whatsfordinner/screens/roulette_screen.dart';
-import 'package:whatsfordinner/screens/settings_screen.dart';
 import 'package:whatsfordinner/widgets/sidebar.dart';
 
 class AdaptiveLayout extends StatefulWidget {
