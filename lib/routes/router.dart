@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
 import 'package:whatsfordinner/screens/dish_details_screen.dart';
-import 'package:whatsfordinner/screens/explore_screen.dart';
-import 'package:whatsfordinner/screens/home_screen.dart';
-import 'package:whatsfordinner/screens/roulette_screen.dart';
-import 'package:whatsfordinner/screens/settings_screen.dart';
+import 'package:whatsfordinner/screens/main/explore_screen.dart';
+import 'package:whatsfordinner/screens/main/home_screen.dart';
+import 'package:whatsfordinner/screens/main/roulette_screen.dart';
+import 'package:whatsfordinner/screens/main/settings_screen.dart';
 
 /// Collection of constant strings containing route names
 enum Routes {
