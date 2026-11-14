@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/explore_view_model.dart';
 import 'package:whatsfordinner/widgets/dish_list.dart';
@@ -112,11 +113,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     dishes: _viewModel.dishes,
                     onDishTap: (dishPreview) {
                       final int dishId = dishPreview.dishId;
-                      Navigator.pushNamed(
-                        context,
-                        Routes.dishDetailsScreen.path,
-                        arguments: dishId,
-                      );
+                      context.push("${Routes.exploreScreen.path}/dish/$dishId");
                     },
                   );
                 },

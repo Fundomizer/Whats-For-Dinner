@@ -12,15 +12,11 @@ enum Routes {
   homeScreen(path: '/'),
   exploreScreen(path: '/explore_screen'),
   rouletteScreen(path: '/roulette_screen'),
-  settingsScreen(path: '/settings_screen'),
-
-  // None top level navigation paths
-  dishDetailsScreen(path: '/dish_details_screen', params: '/:dishId');
+  settingsScreen(path: '/settings_screen');
 
   final String path;
-  final String? params;
 
-  const Routes({this.path = "/", this.params});
+  const Routes({this.path = "/"});
 
   /// Retrieves a `Route` object from a string value
   static Routes? fromString(String? value) {
@@ -61,6 +57,15 @@ class AppRouter {
                 builder: (context, state) {
                   return ExploreScreen();
                 },
+                routes: [
+                  GoRoute(
+                    path: "dish/:id",
+                    builder: (context, state) {
+                      final int id = int.parse(state.pathParameters["id"]!);
+                      return DishDetailsScreen(dishId: id);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -80,17 +85,6 @@ class AppRouter {
                 path: Routes.settingsScreen.path,
                 builder: (context, state) {
                   return SettingsScreen();
-                },
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.dishDetailsScreen.path,
-                builder: (context, state) {
-                  final int id = int.parse(state.pathParameters["dishId"]!);
-                  return DishDetailsScreen(dishId: id);
                 },
               ),
             ],
