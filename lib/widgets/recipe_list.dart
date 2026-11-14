@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/dish.dart';
+import 'package:whatsfordinner/models/recipe.dart';
 
-class DishList extends StatelessWidget {
-  final List<dynamic> dishes;
-  final void Function(DishPreview dish)? onDishTap;
+class RecipeList extends StatelessWidget {
+  final List<dynamic> recipes;
+  final void Function(RecipePreview recipe)? onRecipeTap;
 
-  DishList({required this.dishes, this.onDishTap});
+  const RecipeList({super.key, required this.recipes, this.onRecipeTap});
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
       itemBuilder: (context, index) {
-        final dish = dishes[index];
+        final recipe = recipes[index];
 
-        return _DishListItem(
-          dish: dish,
-          onTap: (onDishTap == null) ? null : () => onDishTap!(dish),
+        return _RecipeListItem(
+          recipe: recipe,
+          onTap: (onRecipeTap == null) ? null : () => onRecipeTap!(recipe),
         );
       },
       separatorBuilder: (context, index) {
@@ -24,29 +24,29 @@ class DishList extends StatelessWidget {
           child: Divider(height: 1, thickness: 1),
         );
       },
-      itemCount: dishes.length,
+      itemCount: recipes.length,
       padding: EdgeInsets.symmetric(vertical: 16),
     );
   }
 }
 
-class _DishListItem extends StatelessWidget {
-  final DishPreview dish;
+class _RecipeListItem extends StatelessWidget {
+  final RecipePreview recipe;
   final VoidCallback? onTap;
 
-  const _DishListItem({super.key, required this.dish, this.onTap});
+  const _RecipeListItem({super.key, required this.recipe, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: (dish.imageUri != null)
+      leading: (recipe.imageUri != null)
           ? FadeInImage.assetNetwork(
               placeholder:
                   "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-              image: dish.imageUri!,
+              image: recipe.imageUri!,
             )
           : null,
-      title: Text(dish.name),
+      title: Text(recipe.name),
       onTap: onTap,
     );
   }

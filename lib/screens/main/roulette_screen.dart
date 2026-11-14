@@ -16,7 +16,7 @@ class RouletteScreen extends StatelessWidget {
           child: Divider(height: 1, thickness: 1),
         ),
       ),
-      body: Column(children: [Text("Dish roulette screen")]),
+      body: Column(children: [Text("Recipe roulette screen")]),
     );
   }
 }

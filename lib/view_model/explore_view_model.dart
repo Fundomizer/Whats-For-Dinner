@@ -1,27 +1,27 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/dish.dart';
-import 'package:whatsfordinner/services/online_dish.dart';
+import 'package:whatsfordinner/models/recipe.dart';
+import 'package:whatsfordinner/services/online_recipes.dart';
 
-class DishViewModel extends ChangeNotifier {
-  List<DishPreview> dishes = [];
-  Dish dish = Dish(dishId: 0, name: '');
+class RecipeViewModel extends ChangeNotifier {
+  List<RecipePreview> recipes = [];
+  Recipe recipe = Recipe(id: 0, name: '');
   Exception? error;
   bool isLoading;
   late final MealDBService _service = MealDBService();
 
-  DishViewModel({this.error, this.isLoading = false}) {
-    loadDishByCountry();
+  RecipeViewModel({this.error, this.isLoading = false}) {
+    loadByCountry();
   }
 
-  Future<void> loadDishByCountry({Country area = Country.philippines}) async {
+  Future<void> loadByCountry({Country area = Country.philippines}) async {
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      dishes = await _service.fetchByArea(area);
+      recipes = await _service.fetchByArea(area);
     } on HttpException catch (e) {
       // TODO add proper exception handling here later on
       error = e;
@@ -34,15 +34,15 @@ class DishViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadDishByName({String dishName = ""}) async {
-    dishName = dishName.trim();
+  Future<void> loadByName({String recipeName = ""}) async {
+    recipeName = recipeName.trim();
 
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      dishes = await _service.fetchByName(dishName);
+      recipes = await _service.fetchByName(recipeName);
     } on HttpException catch (e) {
       error = e;
     } on Exception catch (e) {

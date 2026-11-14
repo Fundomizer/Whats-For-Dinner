@@ -12,23 +12,12 @@ class AdaptiveLayout extends StatefulWidget {
 
 class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   final List<NavigationRailDestination> _navigationButtons = [
+    // TODO change icons later on to the more appropriate ones
     NavigationRailDestination(icon: Icon(Icons.home), label: Text("")),
-    NavigationRailDestination(
-      icon: Icon(
-        Icons.shuffle,
-      ), // TODO change icon to look like a roulette later on
-      label: Text(""),
-    ),
-    NavigationRailDestination(
-      icon: Icon(
-        Icons.explore,
-      ), // TODO change this to a proper recipe search icon later on
-      label: Text(""),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.settings), // TODO c
-      label: Text(""),
-    ),
+    NavigationRailDestination(icon: Icon(Icons.shuffle), label: Text("")),
+    NavigationRailDestination(icon: Icon(Icons.explore), label: Text("")),
+    NavigationRailDestination(icon: Icon(Icons.settings), label: Text("")),
+    NavigationRailDestination(icon: Icon(Icons.book), label: Text("")),
   ];
 
   void onNavigationSelect(int index) {

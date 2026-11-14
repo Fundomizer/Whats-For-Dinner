@@ -1,30 +1,30 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/dish.dart';
-import 'package:whatsfordinner/services/online_dish.dart';
+import 'package:whatsfordinner/models/recipe.dart';
+import 'package:whatsfordinner/services/online_recipes.dart';
 
-class DishDetailsViewModel extends ChangeNotifier {
+class RecipeDetailsViewModel extends ChangeNotifier {
   Exception? error;
   bool isLoading;
   late final MealDBService _service = MealDBService();
-  Dish? dish;
-  int dishId;
+  Recipe? recipe;
+  int recipeId;
 
-  DishDetailsViewModel({
+  RecipeDetailsViewModel({
     this.error,
     this.isLoading = false,
-    required this.dishId,
+    required this.recipeId,
   }) {
-    loadDish(dishId);
+    loadRecipe(recipeId);
   }
 
-  Future<void> loadDish(int dishId) async {
+  Future<void> loadRecipe(int recipeId) async {
     isLoading = true;
     error = null;
     notifyListeners();
     try {
-      dish = await _service.fetchById(dishId);
+      recipe = await _service.fetchById(recipeId);
     } on HttpException catch (e) {
       // TODO add proper exception handling here later on
       error = e;

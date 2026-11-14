@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
-import 'package:whatsfordinner/screens/dish_details_screen.dart';
+import 'package:whatsfordinner/screens/recipe_details_screen.dart';
 import 'package:whatsfordinner/screens/main/explore_screen.dart';
 import 'package:whatsfordinner/screens/main/home_screen.dart';
 import 'package:whatsfordinner/screens/main/roulette_screen.dart';
@@ -59,10 +59,10 @@ class AppRouter {
                 },
                 routes: [
                   GoRoute(
-                    path: "dish/:id",
+                    path: "recipe/:id",
                     builder: (context, state) {
                       final int id = int.parse(state.pathParameters["id"]!);
-                      return DishDetailsScreen(dishId: id);
+                      return RecipeDetailsScreen(recipeId: id);
                     },
                   ),
                 ],

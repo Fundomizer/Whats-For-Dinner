@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/explore_view_model.dart';
-import 'package:whatsfordinner/widgets/dish_list.dart';
+import 'package:whatsfordinner/widgets/recipe_list.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -12,13 +12,13 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  late final DishViewModel _viewModel;
+  late final RecipeViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
 
-    _viewModel = DishViewModel();
+    _viewModel = RecipeViewModel();
   }
 
   @override
@@ -57,7 +57,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               IconButton(
                                 onPressed: () {
                                   controller.clear();
-                                  _viewModel.loadDishByCountry();
+                                  _viewModel.loadByCountry();
                                 },
                                 icon: Icon(Icons.close),
                               ),
@@ -67,12 +67,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                             onSubmitted: (value) {
                               value = value.trim();
-                              _viewModel.loadDishByName(dishName: value);
+                              _viewModel.loadByName(recipeName: value);
                             },
                             onChanged: (value) {
                               value = value.trim();
                               if (value.isEmpty) {
-                                _viewModel.loadDishByCountry();
+                                _viewModel.loadByCountry();
                               }
                             },
                           );
@@ -88,7 +88,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
 
           Expanded(
-            // Visual logic, displays what is inside _viewModel.dishes
+            // Visual logic, displays what is inside _viewModel.recipes
             child: Center(
               child: ListenableBuilder(
                 listenable: _viewModel,
@@ -100,7 +100,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     );
                   } else if (_viewModel.error != null) {
                     return Text("Error ${_viewModel.error}");
-                  } else if (_viewModel.dishes.isEmpty) {
+                  } else if (_viewModel.recipes.isEmpty) {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -109,11 +109,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ],
                     );
                   }
-                  return DishList(
-                    dishes: _viewModel.dishes,
-                    onDishTap: (dishPreview) {
-                      final int dishId = dishPreview.dishId;
-                      context.push("${Routes.exploreScreen.path}/dish/$dishId");
+                  return RecipeList(
+                    recipes: _viewModel.recipes,
+                    onRecipeTap: (recipePreview) {
+                      final int recipeId = recipePreview.id;
+                      context.push(
+                        "${Routes.exploreScreen.path}/recipe/$recipeId",
+                      );
                     },
                   );
                 },

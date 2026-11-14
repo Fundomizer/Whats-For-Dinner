@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:whatsfordinner/models/dish.dart';
+import 'package:whatsfordinner/models/recipe.dart';
 
 /// Uses [MealDb](https://www.themealdb.com/documentation#) endpoints.
 class MealDBService {
@@ -13,7 +13,7 @@ class MealDBService {
     baseUri ??= _defaultBaseUri;
   }
 
-  /// Fetches one dish based on the ID
+  /// Fetches one recipe based on the ID
   /// TODO needs fixing
   Future<dynamic> fetchById(int id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
@@ -24,12 +24,12 @@ class MealDBService {
     }
     final data = json.decode(response.body) as Map<String, dynamic>;
     final object = data["meals"][0];
-    final dish = Dish.fromJson(object);
-    return dish;
+    final recipe = Recipe.fromJson(object);
+    return recipe;
   }
 
-  /// Fetches a list of dish/meals based on the country
-  Future<List<DishPreview>> fetchByArea(Country area) async {
+  /// Fetches a list of recipes/meals based on the country
+  Future<List<RecipePreview>> fetchByArea(Country area) async {
     final url = Uri.parse("$baseUri/filter.php?a=${area.country}");
     final response = await http.get(url);
 
@@ -40,15 +40,15 @@ class MealDBService {
     final Map<String, dynamic> data =
         json.decode(response.body) as Map<String, dynamic>;
     final List<dynamic> meals = data["meals"] as List<dynamic>;
-    final dishes = meals.map((meal) {
-      return DishPreview.fromJson(meal as Map<String, dynamic>);
+    final recipes = meals.map((meal) {
+      return RecipePreview.fromJson(meal as Map<String, dynamic>);
     }).toList();
 
-    return dishes;
+    return recipes;
   }
 
-  Future<List<DishPreview>> fetchByName(String dishName) async {
-    final url = Uri.parse("$baseUri/search.php?s=$dishName");
+  Future<List<RecipePreview>> fetchByName(String recipeName) async {
+    final url = Uri.parse("$baseUri/search.php?s=$recipeName");
     final response = await http.get(url);
 
     if (response.statusCode != 200) {
@@ -58,16 +58,16 @@ class MealDBService {
     final Map<String, dynamic> data =
         json.decode(response.body) as Map<String, dynamic>;
 
-    late dynamic dishes;
+    late dynamic recipes;
     if (data["meals"] == null) {
-      return dishes = List<DishPreview>.empty();
+      return recipes = List<RecipePreview>.empty();
     }
 
     final List<dynamic> meals = data["meals"] as List<dynamic>;
-    dishes = meals.map((meal) {
-      return DishPreview.fromJson(meal as Map<String, dynamic>);
+    recipes = meals.map((meal) {
+      return RecipePreview.fromJson(meal as Map<String, dynamic>);
     }).toList();
 
-    return dishes;
+    return recipes;
   }
 }

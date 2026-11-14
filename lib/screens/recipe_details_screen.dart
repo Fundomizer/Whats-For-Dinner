@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/view_model/dish_details_view_model.dart';
+import 'package:whatsfordinner/view_model/recipe_details_view_model.dart';
 
-class DishDetailsScreen extends StatefulWidget {
-  final int dishId;
+class RecipeDetailsScreen extends StatefulWidget {
+  final int recipeId;
 
-  const DishDetailsScreen({super.key, required this.dishId});
+  const RecipeDetailsScreen({super.key, required this.recipeId});
 
   @override
-  State<StatefulWidget> createState() => _DishDetailsScreenState();
+  State<StatefulWidget> createState() => _RecipeDetailsScreenState();
 }
 
-class _DishDetailsScreenState extends State<DishDetailsScreen> {
-  late final int _dishId;
-  late final DishDetailsViewModel _viewModel;
+class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
+  late final int _recipeId;
+  late final RecipeDetailsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _dishId = widget.dishId;
-    _viewModel = DishDetailsViewModel(dishId: _dishId);
+    _recipeId = widget.recipeId;
+    _viewModel = RecipeDetailsViewModel(recipeId: _recipeId);
   }
 
   @override
@@ -48,28 +48,28 @@ class _DishDetailsScreenState extends State<DishDetailsScreen> {
                   child: Column(
                     spacing: 10,
                     children: [
-                      if (_viewModel.dish!.imageUri != null)
+                      if (_viewModel.recipe!.imageUri != null)
                         SizedBox.square(
                           dimension: 150,
                           child: FadeInImage.assetNetwork(
                             placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-                            image: _viewModel.dish!.imageUri!,
+                            image: _viewModel.recipe!.imageUri!,
                           ),
                         ),
-                      Text(_viewModel.dish!.name),
+                      Text(_viewModel.recipe!.name),
                       Row(
                         spacing: 5,
                         children: [
-                          if (_viewModel.dish!.area?.country != null)
-                            Chip(label: Text(_viewModel.dish!.area!.country)),
-                          if (_viewModel.dish!.categories?.name != null)
+                          if (_viewModel.recipe!.area?.country != null)
+                            Chip(label: Text(_viewModel.recipe!.area!.country)),
+                          if (_viewModel.recipe!.categories?.name != null)
                             Chip(
-                              label: Text(_viewModel.dish!.categories!.name),
+                              label: Text(_viewModel.recipe!.categories!.name),
                             ),
                         ],
                       ),
-                      if (_viewModel.dish!.instruction != null)
-                        Text("${_viewModel.dish!.instruction}"),
+                      if (_viewModel.recipe!.instruction != null)
+                        Text("${_viewModel.recipe!.instruction}"),
                     ],
                   ),
                 );

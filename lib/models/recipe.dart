@@ -1,13 +1,13 @@
-class Dish {
-  int dishId;
+class Recipe {
+  int id;
   String name;
-  String? description; // TODO this will be for the personal dishes listed down
+  String? description; // TODO this will be for the personal recipes listed down
   String? instruction;
   String? imageUri;
   Country? area;
-  DishCategories? categories;
-  Dish({
-    required this.dishId,
+  RecipeCategories? categories;
+  Recipe({
+    required this.id,
     required this.name,
     this.description,
     this.instruction,
@@ -16,32 +16,32 @@ class Dish {
     this.categories,
   });
 
-  static Dish fromJson(Map<String, dynamic> json) {
-    return Dish(
-      dishId: int.parse(json["idMeal"]),
+  static Recipe fromJson(Map<String, dynamic> json) {
+    return Recipe(
+      id: int.parse(json["idMeal"]),
       name: json["strMeal"],
       // TODO add in description here later on, or adjust the data model
       instruction: json["strInstructions"],
       imageUri: json["strMealThumb"],
       area: Country.fromString(json["strArea"]),
-      categories: DishCategories.fromString(json["strCategory"]),
+      categories: RecipeCategories.fromString(json["strCategory"]),
     );
   }
 }
 
-/// Lightweight copy of the Dish object.
+/// Lightweight copy of the Recipe object.
 /// This will be used for displaying the list
-/// of dish items when browsing for a dish
-class DishPreview {
-  int dishId;
+/// of recipe items when browsing for a recipe
+class RecipePreview {
+  int id;
   String name;
   String? imageUri;
 
-  DishPreview({required this.dishId, required this.name, this.imageUri});
+  RecipePreview({required this.id, required this.name, this.imageUri});
 
-  static DishPreview fromJson(Map<String, dynamic> json) {
-    return DishPreview(
-      dishId: int.parse(json["idMeal"]),
+  static RecipePreview fromJson(Map<String, dynamic> json) {
+    return RecipePreview(
+      id: int.parse(json["idMeal"]),
       name: json["strMeal"],
       imageUri: json["strMealThumb"],
     );
@@ -49,7 +49,7 @@ class DishPreview {
 }
 
 /// Built in categories taken from [TheMealDB](https://www.themealdb.com/). Modify this to add in new categories
-enum DishCategories {
+enum RecipeCategories {
   beef('Beef'),
   chicken('Chicken'),
   dessert('Dessert'),
@@ -67,14 +67,14 @@ enum DishCategories {
 
   final String category;
 
-  DishCategories(this.category);
+  RecipeCategories(this.category);
 
-  static DishCategories? fromString(String? value) {
+  static RecipeCategories? fromString(String? value) {
     if (value == null) return null;
 
-    for (final dishCategory in DishCategories.values) {
-      if (dishCategory.category.toLowerCase() == value.toLowerCase()) {
-        return dishCategory;
+    for (final recipeCategory in RecipeCategories.values) {
+      if (recipeCategory.category.toLowerCase() == value.toLowerCase()) {
+        return recipeCategory;
       }
     }
     return null;
