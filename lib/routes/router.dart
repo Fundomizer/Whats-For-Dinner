@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/dish.dart';
+import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/layout/adaptive_layout.dart';
 import 'package:whatsfordinner/screens/dish_details_screen.dart';
 import 'package:whatsfordinner/screens/explore_screen.dart';
 import 'package:whatsfordinner/screens/home_screen.dart';
@@ -9,18 +9,20 @@ import 'package:whatsfordinner/screens/settings_screen.dart';
 /// Collection of constant strings containing route names
 enum Routes {
   // NOTE: Use this for top level navigation paths only
-  homeScreen('/'),
-  exploreScreen('/explore_screen'),
-  rouletteScreen('/roulette_screen'),
-  settingsScreen('/settings_screen'),
+  homeScreen(path: '/'),
+  exploreScreen(path: '/explore_screen'),
+  rouletteScreen(path: '/roulette_screen'),
+  settingsScreen(path: '/settings_screen'),
 
   // None top level navigation paths
-  dishDetailsScreen('/dish_details_screen');
+  dishDetailsScreen(path: '/dish_details_screen', params: '/:dishId');
 
   final String path;
+  final String? params;
 
-  const Routes(this.path);
+  const Routes({this.path = "/", this.params});
 
+  /// Retrieves a `Route` object from a string value
   static Routes? fromString(String? value) {
     if (value == null) return null;
 
@@ -34,43 +36,67 @@ enum Routes {
 }
 
 class AppRouter {
-  static Route<dynamic> generateRoutes(RouteSettings settings) {
-    final Routes? path = Routes.fromString(settings.name);
-    switch (path) {
-      case Routes.exploreScreen:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => ExploreScreen(),
-        );
-      case Routes.rouletteScreen:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => RouletteScreen(),
-        );
-      case Routes.settingsScreen:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => SettingsScreen(),
-        );
-      case Routes.dishDetailsScreen:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) {
-            final dishId = settings.arguments as int;
-            return DishDetailsScreen(dishId: dishId);
-          },
-        );
-      case Routes.homeScreen:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => HomeScreen(),
-        );
-      default:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) =>
-              HomeScreen(), // TODO change this to a screen for showing errors
-        );
-    }
-  }
+  static final GoRouter router = GoRouter(
+    initialLocation: Routes.homeScreen.path,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AdaptiveLayout(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.homeScreen.path,
+                builder: (context, state) {
+                  return HomeScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.exploreScreen.path,
+                builder: (context, state) {
+                  return ExploreScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.rouletteScreen.path,
+                builder: (context, state) {
+                  return RouletteScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.settingsScreen.path,
+                builder: (context, state) {
+                  return SettingsScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.dishDetailsScreen.path,
+                builder: (context, state) {
+                  final int id = int.parse(state.pathParameters["dishId"]!);
+                  return DishDetailsScreen(dishId: id);
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
 }

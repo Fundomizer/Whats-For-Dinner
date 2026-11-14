@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'layout/adaptive_layout.dart';
+import 'package:whatsfordinner/routes/router.dart';
 
 void main() {
   runApp(const MainApp());
@@ -11,6 +10,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: AdaptiveLayout());
+    return MaterialApp.router(routerConfig: AppRouter.router);
   }
 }

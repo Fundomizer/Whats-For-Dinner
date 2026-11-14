@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/widgets/sidebar.dart';
 
 class AdaptiveLayout extends StatefulWidget {
-  const AdaptiveLayout({super.key});
+  final StatefulNavigationShell navigationShell;
+  const AdaptiveLayout({super.key, required this.navigationShell});
 
   @override
   State<AdaptiveLayout> createState() => _AdaptiveLayoutState();
@@ -90,10 +92,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
                     child: Divider(height: 1, thickness: 1),
                   ),
                 ),
-                body: Navigator(
-                  key: _navigatorKey,
-                  onGenerateRoute: AppRouter.generateRoutes,
-                ),
+                body: widget.navigationShell,
               ),
             ),
           ],
