@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/explore_view_model.dart';
+import 'package:whatsfordinner/widgets/app_searchbar.dart';
 import 'package:whatsfordinner/widgets/recipe_list.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
@@ -39,29 +40,24 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: SearchAnchor(
                     builder:
                         (BuildContext context, SearchController controller) {
-                          return SearchBar(
+                          return AppSearchbar(
                             controller: controller,
-                            leading: Icon(Icons.search),
-                            padding: WidgetStatePropertyAll(
-                              EdgeInsets.symmetric(horizontal: 20),
-                            ),
                             trailing: <Widget>[
                               IconButton(
                                 onPressed: () {
-                                  controller.clear();
-                                  _viewModel.loadByCountry();
+                                  if (controller.text.isNotEmpty) {
+                                    controller.clear();
+                                    _viewModel.loadByCountry();
+                                  }
                                 },
                                 icon: Icon(Icons.close),
                               ),
                             ],
-                            shadowColor: WidgetStatePropertyAll(
-                              Colors.transparent,
-                            ),
-                            onSubmitted: (value) {
+                            onSubmit: (value) {
                               value = value.trim();
                               _viewModel.loadByName(recipeName: value);
                             },
-                            onChanged: (value) {
+                            onChange: (value) {
                               value = value.trim();
                               if (value.isEmpty) {
                                 _viewModel.loadByCountry();
