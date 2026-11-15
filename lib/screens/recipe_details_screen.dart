@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/view_model/recipe_details_view_model.dart';
+import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   final int recipeId;
