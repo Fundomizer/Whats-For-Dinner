@@ -1,5 +1,17 @@
 import 'package:flutter/material.dart';
 
+/// Handles the visuals of the application's search bar.
+///
+/// Should be used with a `SearchAnchor`'s builder.
+///
+/// ```dart
+/// SearchAnchor(
+///   builder: (context, controller) {
+///     return AppSearchbar(controller: controller);
+///   },
+///   suggestionsBuilder: (context, controller) => <Widget>[],
+/// );
+/// ```
 class AppSearchbar extends StatelessWidget {
   final Widget leading;
   final Iterable<Widget>? trailing;
