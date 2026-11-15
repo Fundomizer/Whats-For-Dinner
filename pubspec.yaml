@@ -12,6 +12,7 @@ dependencies:
   flutter_svg: ^2.3.2
   go_router: ^18.1.4
   http: ^1.6.0
+  sqflite: ^2.4.6
 dev_dependencies:
   flutter_test:
     sdk: flutter
