@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_searchbar.dart';
+import 'package:whatsfordinner/widgets/recipe_list.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class CookbookScreen extends StatefulWidget {
   const CookbookScreen({super.key});
@@ -9,12 +13,59 @@ class CookbookScreen extends StatefulWidget {
 }
 
 class _CooksookScreenState extends State<CookbookScreen> {
+  final CookbookViewmodel _viewModel = CookbookViewmodel();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TopBar(titleText: "Cook book"),
-      body: Column(children: [
+      body: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  child: SearchAnchor(
+                    builder: (context, controller) {
+                      return AppSearchbar(controller: controller);
+                    },
+                    suggestionsBuilder: (context, controller) => [],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Center(
+              child: ListenableBuilder(
+                listenable: _viewModel,
+                builder: (context, child) {
+                  if (_viewModel.isLoading) {
+                    return SizedBox.fromSize(
+                      size: Size(50, 50),
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (_viewModel.error != null) {
+                    return Text("Error ${_viewModel.error}");
+                  } else if (_viewModel.recipes.isEmpty) {
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset("lib/assets/icons/dog_empty.svg"),
+                        Text("Wow such empty"),
+                      ],
+                    );
+                  }
 
+                  return RecipeList(recipes: _viewModel.recipes);
+                },
+              ),
+            ),
+          ),
         ],
       ),
     );
