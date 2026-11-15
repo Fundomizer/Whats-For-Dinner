@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/models/recipe.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
+import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class RecipeViewModel extends ChangeNotifier {
   List<RecipePreview> recipes = [];
