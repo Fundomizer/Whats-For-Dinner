@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -6,16 +7,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Text("Home"),
-        ),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(1.0),
-          child: Divider(height: 1, thickness: 1),
-        ),
-      ),
+      appBar: TopBar(titleText: "Home"),
       body: Column(children: [Text("Home screen")]),
     );
   }

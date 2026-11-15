@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/explore_view_model.dart';
 import 'package:whatsfordinner/widgets/recipe_list.dart';
+import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -24,16 +25,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Text("Explore Online Recipes"),
-        ),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(1.0),
-          child: Divider(height: 1, thickness: 1),
-        ),
-      ),
+      appBar: TopBar(titleText: "Explore Online Recipes"),
       body: Column(
         children: [
           Row(
