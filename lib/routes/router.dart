@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
+import 'package:whatsfordinner/screens/main/cookbook_screen.dart';
 import 'package:whatsfordinner/screens/recipe_details_screen.dart';
 import 'package:whatsfordinner/screens/main/explore_screen.dart';
 import 'package:whatsfordinner/screens/main/home_screen.dart';
@@ -12,7 +13,8 @@ enum Routes {
   homeScreen(path: '/'),
   exploreScreen(path: '/explore_screen'),
   rouletteScreen(path: '/roulette_screen'),
-  settingsScreen(path: '/settings_screen');
+  settingsScreen(path: '/settings_screen'),
+  cookbookScreen(path: '/cookbook_screen');
 
   final String path;
 
@@ -46,6 +48,16 @@ class AppRouter {
                 path: Routes.homeScreen.path,
                 builder: (context, state) {
                   return HomeScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.cookbookScreen.path,
+                builder: (context, state) {
+                  return CookbookScreen();
                 },
               ),
             ],
