@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/recipe.dart';
+import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
 
 class RecipeDetailsViewModel extends ChangeNotifier {

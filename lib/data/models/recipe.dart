@@ -29,6 +29,30 @@ class Recipe {
       categories: RecipeCategories.fromString(json["strCategory"]),
     );
   }
+
+  static Recipe fromMap(Map<String, dynamic> map) {
+    return Recipe(
+      id: map['id'],
+      name: map['name'],
+      area: map['area'],
+      description: map['description'],
+      instruction: map['instruction'],
+      categories: map['categories'],
+      imageUri: map['imageUri'],
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'instruction': instruction,
+      'imageUri': imageUri,
+      'area': area,
+      'categories': categories,
+    };
+  }
 }
 
 /// Lightweight copy of the Recipe object.

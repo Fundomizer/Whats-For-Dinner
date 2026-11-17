@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:whatsfordinner/models/recipe.dart';
+import 'package:whatsfordinner/data/models/recipe.dart';
 
 class CookbookViewmodel extends ChangeNotifier {
   Exception? error;

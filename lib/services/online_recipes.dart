@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:whatsfordinner/models/recipe.dart';
+import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 /// Uses [MealDb](https://www.themealdb.com/documentation#) endpoints.
