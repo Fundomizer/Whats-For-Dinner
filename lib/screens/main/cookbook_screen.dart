@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
 import 'package:whatsfordinner/widgets/recipe_list.dart';
@@ -19,6 +21,12 @@ class _CooksookScreenState extends State<CookbookScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TopBar(titleText: "Cook book"),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.push("${Routes.cookbookScreen.path}/recipe/add");
+        },
+        child: Icon(Icons.add),
+      ),
       body: Column(
         children: [
           Row(

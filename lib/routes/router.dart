@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
+import 'package:whatsfordinner/screens/add_recipe_screen.dart';
 import 'package:whatsfordinner/screens/main/cookbook_screen.dart';
 import 'package:whatsfordinner/screens/recipe_details_screen.dart';
 import 'package:whatsfordinner/screens/main/explore_screen.dart';
@@ -59,6 +60,14 @@ class AppRouter {
                 builder: (context, state) {
                   return CookbookScreen();
                 },
+                routes: [
+                  GoRoute(
+                    path: "recipe/add",
+                    builder: (context, state) {
+                      return AddRecipeScreen();
+                    },
+                  ),
+                ],
               ),
             ],
           ),

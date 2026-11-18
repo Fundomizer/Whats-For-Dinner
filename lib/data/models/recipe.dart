@@ -3,7 +3,7 @@ import 'package:whatsfordinner/enums/recipe_tags.dart';
 class Recipe {
   int id;
   String name;
-  String? description; // TODO this will be for the personal recipes listed down
+  String? description;
   String? instruction;
   String? imageUri;
   Country? area;
@@ -53,6 +53,24 @@ class Recipe {
       'categories': categories,
     };
   }
+}
+
+/// Data transfer object version of `Recipe`
+class RecipeDto {
+  String? name;
+  String? description;
+  String? instruction;
+  String? imageUri;
+  Country? area;
+  RecipeCategories? categories;
+  RecipeDto({
+    this.name,
+    this.description,
+    this.instruction,
+    this.imageUri,
+    this.area,
+    this.categories,
+  });
 }
 
 /// Lightweight copy of the Recipe object.
