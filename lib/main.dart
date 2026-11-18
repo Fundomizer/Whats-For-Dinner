@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:whatsfordinner/data/database/app_database.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/services/local_services.dart';
+import 'package:whatsfordinner/services/online_recipes.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -10,6 +11,7 @@ GetIt getIt = GetIt.instance;
 void setupLocator() {
   getIt.registerSingleton<AppDatabase>(AppDatabase());
   getIt.registerSingleton<LocalServices>(LocalServices());
+  getIt.registerSingleton<MealDBService>(MealDBService());
 }
 
 void main() {

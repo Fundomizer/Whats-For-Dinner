@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
 import 'package:whatsfordinner/enums/recipe_tags.dart';
 
@@ -10,7 +11,7 @@ class RecipeViewModel extends ChangeNotifier {
   Recipe recipe = Recipe(id: 0, name: '');
   Exception? error;
   bool isLoading;
-  late final MealDBService _service = MealDBService();
+  final MealDBService _service = getIt<MealDBService>();
 
   RecipeViewModel({this.error, this.isLoading = false}) {
     loadByCountry();

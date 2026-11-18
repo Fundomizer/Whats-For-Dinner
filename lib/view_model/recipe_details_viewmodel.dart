@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
 
 class RecipeDetailsViewModel extends ChangeNotifier {
   Exception? error;
   bool isLoading;
-  late final MealDBService _service = MealDBService();
+  final MealDBService _service = getIt<MealDBService>();
   Recipe? recipe;
   int recipeId;
 
