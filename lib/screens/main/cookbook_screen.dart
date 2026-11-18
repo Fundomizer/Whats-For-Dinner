@@ -22,6 +22,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
     return Scaffold(
       appBar: TopBar(titleText: "Cook book"),
       floatingActionButton: FloatingActionButton(
+        heroTag: "addRecipe",
         onPressed: () {
           context.push("${Routes.cookbookScreen.path}/recipe/add");
         },
@@ -48,6 +49,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
               Padding(
                 padding: EdgeInsetsGeometry.directional(start: 10, end: 20),
                 child: FloatingActionButton(
+                  heroTag: "refreshRecipes",
                   onPressed: _viewModel.loadRecipes,
                   child: Icon(Icons.refresh),
                 ),
