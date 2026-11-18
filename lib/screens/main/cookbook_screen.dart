@@ -68,7 +68,6 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       ],
                     );
                   }
-
                   return RecipeList(recipes: _viewModel.recipes);
                 },
               ),

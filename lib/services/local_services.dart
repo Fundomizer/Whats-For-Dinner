@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:whatsfordinner/data/database/app_database.dart';
+import 'package:whatsfordinner/data/models/recipe.dart' as models;
 import 'package:whatsfordinner/main.dart';
 
 class LocalServices {
@@ -21,5 +22,16 @@ class LocalServices {
             instruction: Value(instructions),
           ),
         );
+  }
+
+  Future<List<models.RecipePreview>> fetchRecipes() async {
+    List<Recipe> recipes = await _appDatabase
+        .select(_appDatabase.recipes)
+        .get();
+    List<models.RecipePreview> recipePreview = [];
+    for (Recipe recipe in recipes) {
+      recipePreview.add(models.RecipePreview(id: recipe.id, name: recipe.name));
+    }
+    return recipePreview;
   }
 }
