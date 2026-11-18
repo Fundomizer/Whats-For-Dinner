@@ -45,6 +45,13 @@ class _CooksookScreenState extends State<CookbookScreen> {
                   ),
                 ),
               ),
+              Padding(
+                padding: EdgeInsetsGeometry.directional(start: 10, end: 20),
+                child: FloatingActionButton(
+                  onPressed: _viewModel.loadRecipes,
+                  child: Icon(Icons.refresh),
+                ),
+              ),
             ],
           ),
           Expanded(
