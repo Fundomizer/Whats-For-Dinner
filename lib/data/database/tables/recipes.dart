@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-class RecipesTable extends Table {
+class Recipes extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 100)();
   TextColumn get description => text().nullable()();
