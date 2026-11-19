@@ -39,13 +39,21 @@ class _RecipeListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: (recipe.imageUri != null)
-          ? FadeInImage.assetNetwork(
-              placeholder:
-                  "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-              image: recipe.imageUri!,
+      leading: recipe.imageUri != null
+          ? FadeInImage(
+              placeholder: const AssetImage(
+                'lib/assets/images/meal_list_item_thumbnail_placeholder.png',
+              ),
+              image: recipe.imageUri!.startsWith('http')
+                  ? NetworkImage(recipe.imageUri!)
+                  : AssetImage(recipe.imageUri!) as ImageProvider,
             )
-          : null,
+          : FadeInImage(
+              placeholder: AssetImage(
+                'lib/assets/images/meal_list_item_thumbnail_placeholder.png',
+              ),
+              image: AssetImage('lib/assets/images/no-image.png'),
+            ),
       title: Text(recipe.name),
       onTap: onTap,
     );
