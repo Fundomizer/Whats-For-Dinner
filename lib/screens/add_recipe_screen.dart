@@ -8,10 +8,10 @@ class AddRecipeScreen extends StatefulWidget {
   const AddRecipeScreen({super.key});
 
   @override
-  State<AddRecipeScreen> createState() => AddRecipeScreenState();
+  State<AddRecipeScreen> createState() => _AddRecipeScreenState();
 }
 
-class AddRecipeScreenState extends State<AddRecipeScreen> {
+class _AddRecipeScreenState extends State<AddRecipeScreen> {
   final AddRecipeViewmodel _viewModel = AddRecipeViewmodel();
   final _formKey = GlobalKey<FormState>();
   final RecipeDto _recipeDto = RecipeDto();
@@ -80,23 +80,7 @@ class AddRecipeScreenState extends State<AddRecipeScreen> {
                         },
                       ),
                       ElevatedButton(
-                        onPressed: () async {
-                          if (_formKey.currentState!.validate()) {
-                            Result<String> result = await _viewModel.addRecipe(
-                              name: _recipeDto.name!,
-                              description: _recipeDto.description,
-                              instructions: _recipeDto.instruction,
-                            );
-                            final message = switch (result) {
-                              Success<String>() => result.value,
-                              Failure<String>() => result.value,
-                            };
-
-                            final snackbar = SnackBar(content: Text(message));
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(snackbar);
-                          }
-                        },
+                        onPressed: () => handleSubmit(context),
                         child: Text("Add Recipe"),
                       ),
                     ],
@@ -108,5 +92,22 @@ class AddRecipeScreenState extends State<AddRecipeScreen> {
         },
       ),
     );
+  }
+
+  void handleSubmit(BuildContext context) async {
+    if (!_formKey.currentState!.validate()) return;
+    
+    Result<String> result = await _viewModel.addRecipe(
+      name: _recipeDto.name!,
+      description: _recipeDto.description,
+      instructions: _recipeDto.instruction,
+    );
+    final message = switch (result) {
+      Success<String>() => result.value,
+      Failure<String>() => result.value,
+    };
+
+    final snackbar = SnackBar(content: Text(message));
+    ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 }
