@@ -1,6 +1,9 @@
 import 'package:drift/drift.dart';
+import 'package:drift/isolate.dart';
+import 'package:drift/native.dart';
 import 'package:whatsfordinner/data/database/app_database.dart';
 import 'package:whatsfordinner/data/models/recipe.dart' as models;
+import 'package:whatsfordinner/exceptions/db_exceptions.dart';
 import 'package:whatsfordinner/main.dart';
 
 class LocalServices {
@@ -13,15 +16,28 @@ class LocalServices {
     String? description,
     String? instructions,
   }) async {
-    return await _appDatabase
-        .into(_appDatabase.recipes)
-        .insert(
-          RecipesCompanion.insert(
-            name: name,
-            description: Value(description),
-            instruction: Value(instructions),
-          ),
-        );
+    late final int query;
+
+    try {
+      query = await _appDatabase
+          .into(_appDatabase.recipes)
+          .insert(
+            RecipesCompanion.insert(
+              name: name,
+              description: Value(description),
+              instruction: Value(instructions),
+            ),
+          );
+    } on DriftRemoteException catch (exception) {
+      SqliteException sqliteException =
+          exception.remoteCause as SqliteException;
+
+      if (sqliteException.extendedResultCode == 2067) {
+        throw RecipeNameAlreadyUsed("Recipe name \"$name\" already in use");
+      }
+    }
+
+    return query;
   }
 
   Future<List<models.RecipePreview>> fetchRecipes() async {

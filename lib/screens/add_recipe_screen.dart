@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/utils/result.dart';
 import 'package:whatsfordinner/view_model/add_recipe_viewmodel.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
@@ -13,7 +14,6 @@ class AddRecipeScreen extends StatefulWidget {
 class AddRecipeScreenState extends State<AddRecipeScreen> {
   final AddRecipeViewmodel _viewModel = AddRecipeViewmodel();
   final _formKey = GlobalKey<FormState>();
-  final _textEditingForm = TextEditingController();
   final RecipeDto _recipeDto = RecipeDto();
   final Map<String, TextEditingController> _controllers = {
     "name": TextEditingController(),
@@ -80,13 +80,21 @@ class AddRecipeScreenState extends State<AddRecipeScreen> {
                         },
                       ),
                       ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async {
                           if (_formKey.currentState!.validate()) {
-                            _viewModel.addRecipe(
+                            Result<String> result = await _viewModel.addRecipe(
                               name: _recipeDto.name!,
                               description: _recipeDto.description,
                               instructions: _recipeDto.instruction,
                             );
+                            final message = switch (result) {
+                              Success<String>() => result.value,
+                              Failure<String>() => result.value,
+                            };
+
+                            final snackbar = SnackBar(content: Text(message));
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(snackbar);
                           }
                         },
                         child: Text("Add Recipe"),
