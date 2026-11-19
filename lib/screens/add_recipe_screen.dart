@@ -1,5 +1,5 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/utils/result.dart';
 import 'package:whatsfordinner/view_model/add_recipe_viewmodel.dart';
@@ -22,7 +22,6 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     "description": TextEditingController(),
     "instruction": TextEditingController(),
   };
-  final ImagePicker imagePicker = ImagePicker();
 
   @override
   Widget build(BuildContext context) {
@@ -119,8 +118,9 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
   }
 
   void handleImagePicker() async {
-    final XFile? image = await imagePicker.pickImage(
-      source: ImageSource.gallery,
+    final image = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png'],
     );
   }
 }
