@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/utils/result.dart';
 import 'package:whatsfordinner/view_model/add_recipe_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_image_picker.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class AddRecipeScreen extends StatefulWidget {
@@ -20,6 +22,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     "description": TextEditingController(),
     "instruction": TextEditingController(),
   };
+  final ImagePicker imagePicker = ImagePicker();
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,10 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                   child: Column(
                     spacing: 10,
                     children: [
+                      AppImagePicker(
+                        onPress: handleImagePicker,
+                        prompt: "Add Recipe picture",
+                      ),
                       TextFormField(
                         controller: _controllers['name'],
                         decoration: InputDecoration(
@@ -96,7 +103,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
   void handleSubmit(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     Result<String> result = await _viewModel.addRecipe(
       name: _recipeDto.name!,
       description: _recipeDto.description,
@@ -109,5 +116,11 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     final snackbar = SnackBar(content: Text(message));
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
+  }
+
+  void handleImagePicker() async {
+    final XFile? image = await imagePicker.pickImage(
+      source: ImageSource.gallery,
+    );
   }
 }
