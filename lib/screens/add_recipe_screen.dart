@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
@@ -22,6 +24,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     "description": TextEditingController(),
     "instruction": TextEditingController(),
   };
+  PlatformFile? recipeImage;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +45,14 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                   child: Column(
                     spacing: 10,
                     children: [
-                      AppImagePicker(
-                        onPress: handleImagePicker,
-                        prompt: "Add Recipe picture",
+                      SizedBox.square(
+                        dimension: 300,
+                        child: (recipeImage != null)
+                            ? imagePreview()
+                            : AppImagePicker(
+                                onPress: handleImagePicker,
+                                prompt: "Add Recipe picture",
+                              ),
                       ),
                       TextFormField(
                         controller: _controllers['name'],
@@ -118,9 +126,39 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
   }
 
   void handleImagePicker() async {
-    final image = await FilePicker.pickFile(
+    recipeImage = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png'],
+    );
+    setState(() {});
+  }
+
+  Widget imagePreview() {
+    return Column(
+      children: [
+        SizedBox.square(
+          dimension: 200,
+          child: Image.file(File(recipeImage!.path!), fit: BoxFit.scaleDown),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () {
+                handleImagePicker();
+              },
+              child: Text("Change image"),
+            ),
+            IconButton(
+              onPressed: () {
+                recipeImage = null;
+                setState(() {});
+              },
+              icon: Icon(Icons.delete),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
