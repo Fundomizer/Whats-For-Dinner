@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 
@@ -46,7 +48,7 @@ class _RecipeListItem extends StatelessWidget {
               ),
               image: recipe.imageUri!.startsWith('http')
                   ? NetworkImage(recipe.imageUri!)
-                  : AssetImage(recipe.imageUri!) as ImageProvider,
+                  : FileImage(File(recipe.imageUri!)),
             )
           : FadeInImage(
               placeholder: AssetImage(

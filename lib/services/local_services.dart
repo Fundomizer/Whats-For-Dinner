@@ -71,7 +71,13 @@ class LocalServices {
         .get();
     List<models.RecipePreview> recipePreview = [];
     for (Recipe recipe in recipes) {
-      recipePreview.add(models.RecipePreview(id: recipe.id, name: recipe.name));
+      recipePreview.add(
+        models.RecipePreview(
+          id: recipe.id,
+          name: recipe.name,
+          imageUri: recipe.imageUrl,
+        ),
+      );
     }
     return recipePreview;
   }
