@@ -15,7 +15,7 @@ class AddRecipeViewmodel extends ChangeNotifier {
 
   AddRecipeViewmodel({this.isLoading = false, this.error});
 
-  Future<Result<String>> addRecipe({
+  Future<Result<String>> saveRecipe({
     required String name,
     String? description,
     String? instructions,

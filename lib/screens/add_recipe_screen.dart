@@ -110,7 +110,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
   void handleSubmit(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
 
-    Result<String> result = await _viewModel.addRecipe(
+    Result<String> result = await _viewModel.saveRecipe(
       name: _recipeDto.name!,
       description: _recipeDto.description,
       instructions: _recipeDto.instruction,
