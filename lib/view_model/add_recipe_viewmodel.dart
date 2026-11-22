@@ -25,21 +25,33 @@ class AddRecipeViewmodel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await _localServices.isNameAvailable(name, hurl: true);
+
+      String? relativePath;
+
+      if (recipeImage != null) {
+        relativePath = await _imageServices.saveImage(recipeImage!);
+      }
+
       await _localServices.addRecipe(
         name: name,
         description: description,
         instructions: instructions,
+        imageUri: (relativePath != null || relativePath!.isNotEmpty)
+            ? relativePath
+            : null,
       );
       return Success("Added in recipe \"$name\".");
     } on RecipeNameAlreadyUsed catch (_) {
       return Failure("Recipe name: \"$name\" already in use.");
     } on Exception catch (exception) {
       error = exception;
+      Failure("Could not add recipe. Error occured: $exception");
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return Failure("Could not add recipe");
+    return Failure("Could not add recipe. An Unkown error was not handled");
   }
 
   Future<Result<String>> selectRecipeImage() async {
