@@ -11,10 +11,12 @@ class LocalServices {
 
   LocalServices();
 
+  /// Adds a new recipe to the database
   Future<int> addRecipe({
     required String name,
     String? description,
     String? instructions,
+    String? imageUri,
   }) async {
     late final int query;
 
@@ -26,18 +28,41 @@ class LocalServices {
               name: name,
               description: Value(description),
               instruction: Value(instructions),
+              imageUrl: Value(imageUri),
             ),
           );
     } on DriftRemoteException catch (exception) {
-      SqliteException sqliteException =
-          exception.remoteCause as SqliteException;
+      final cause = exception.remoteCause;
 
-      if (sqliteException.extendedResultCode == 2067) {
+      if (cause is SqliteException && cause.extendedResultCode == 2067) {
         throw RecipeNameAlreadyUsed("Recipe name \"$name\" already in use");
       }
     }
 
     return query;
+  }
+
+  /// Checks whether the recipe name is already taken or not,
+  /// returns true if it is not.
+  Future<bool> isNameAvailable(
+    String name, {
+
+    /// Indicates whether to throw `RecipeNameAlreadyUsed`
+    /// instead of a boolean value. Defaults to false.
+    /// Dev note: Used "hurl" because it is synonymouse to "throw"
+    bool hurl = false,
+  }) async {
+    final recipe =
+        await (_appDatabase.select(_appDatabase.recipes)..where(
+              (tbl) => tbl.name.equals(name),
+            )) // Funny ass double dot notation
+            .getSingleOrNull();
+
+    if (hurl && recipe == null) {
+      throw RecipeNameAlreadyUsed("Recipe name \"$name\" already in use");
+    }
+
+    return recipe == null;
   }
 
   Future<List<models.RecipePreview>> fetchRecipes() async {
