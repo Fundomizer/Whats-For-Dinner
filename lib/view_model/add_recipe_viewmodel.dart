@@ -1,12 +1,17 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/exceptions/db_exceptions.dart';
+import 'package:whatsfordinner/main.dart';
+import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/utils/result.dart';
 
 class AddRecipeViewmodel extends ChangeNotifier {
-  final LocalServices _localServices = LocalServices();
+  final LocalServices _localServices = getIt<LocalServices>();
+  final ImageServices _imageServices = getIt<ImageServices>();
   bool isLoading;
   Exception? error;
+  PlatformFile? recipeImage;
 
   AddRecipeViewmodel({this.isLoading = false, this.error});
 
@@ -35,5 +40,29 @@ class AddRecipeViewmodel extends ChangeNotifier {
       notifyListeners();
     }
     return Failure("Could not add recipe");
+  }
+
+  Future<Result<String>> selectRecipeImage() async {
+    try {
+      recipeImage = await _imageServices.pickImage();
+    } on Exception catch (exception) {
+      print("Exception: $exception");
+      return Failure("Failed to pick an image");
+    } finally {
+      notifyListeners();
+    }
+
+    return Success("Selected image ${recipeImage!.name}");
+  }
+
+  void clearSelectedImage() {
+    try {
+      recipeImage = null;
+    } on Exception catch (exception) {
+      // TODO change this to proper error handling later one
+      print("Exception thrown when clearing selected image: $exception");
+    } finally {
+      notifyListeners();
+    }
   }
 }

@@ -24,7 +24,6 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     "description": TextEditingController(),
     "instruction": TextEditingController(),
   };
-  PlatformFile? recipeImage;
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +46,10 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                     children: [
                       SizedBox.square(
                         dimension: 300,
-                        child: (recipeImage != null)
+                        child: (_viewModel.recipeImage != null)
                             ? imagePreview()
                             : AppImagePicker(
-                                onPress: handleImagePicker,
+                                onPress: _viewModel.selectRecipeImage,
                                 prompt: "Add Recipe picture",
                               ),
                       ),
@@ -125,35 +124,25 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 
-  void handleImagePicker() async {
-    recipeImage = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png'],
-    );
-    setState(() {});
-  }
-
   Widget imagePreview() {
     return Column(
       children: [
         SizedBox.square(
           dimension: 200,
-          child: Image.file(File(recipeImage!.path!), fit: BoxFit.scaleDown),
+          child: Image.file(
+            File(_viewModel.recipeImage!.path!),
+            fit: BoxFit.scaleDown,
+          ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             TextButton(
-              onPressed: () {
-                handleImagePicker();
-              },
+              onPressed: _viewModel.selectRecipeImage,
               child: Text("Change image"),
             ),
             IconButton(
-              onPressed: () {
-                recipeImage = null;
-                setState(() {});
-              },
+              onPressed: _viewModel.clearSelectedImage,
               icon: Icon(Icons.delete),
             ),
           ],
