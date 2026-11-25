@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   final int recipeId;
-
-  const RecipeDetailsScreen({super.key, required this.recipeId});
+  final RecipeSource source;
+  const RecipeDetailsScreen({
+    super.key,
+    required this.recipeId,
+    this.source = RecipeSource.local,
+  });
 
   @override
   State<StatefulWidget> createState() => _RecipeDetailsScreenState();
@@ -18,7 +23,15 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   void initState() {
     super.initState();
     _recipeId = widget.recipeId;
-    _viewModel = RecipeDetailsViewModel(recipeId: _recipeId);
+    _viewModel = RecipeDetailsViewModel();
+
+    switch (widget.source) {
+      case RecipeSource.local:
+        _viewModel.loadLocalRecipe(_recipeId);
+        break;
+      case RecipeSource.mealDb:
+        _viewModel.loadOnlineRecipe(_recipeId);
+    }
   }
 
   @override

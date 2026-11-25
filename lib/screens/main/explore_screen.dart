@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/explore_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
@@ -103,6 +104,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       final int recipeId = recipePreview.id;
                       context.push(
                         "${Routes.exploreScreen.path}/recipe/$recipeId",
+                        extra: RecipeSource.mealDb,
                       );
                     },
                   );
