@@ -81,4 +81,18 @@ class LocalServices {
     }
     return recipePreview;
   }
+
+  Future<models.Recipe> fetchRecipe(int id) async {
+    Recipe recipe = await (_appDatabase.select(
+      _appDatabase.recipes,
+    )..where((tbl) => tbl.id.equals(id))).getSingle();
+
+    return models.Recipe(
+      id: recipe.id,
+      name: recipe.name,
+      description: recipe.description,
+      instruction: recipe.instruction,
+      imageUri: recipe.imageUrl,
+    );
+  }
 }
