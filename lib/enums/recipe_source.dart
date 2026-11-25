@@ -1,0 +1,1 @@
+enum RecipeSource { local, mealDb }
