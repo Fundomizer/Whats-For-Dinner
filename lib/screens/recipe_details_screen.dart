@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   final int recipeId;
@@ -36,61 +38,66 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: 5.0,
-      children: [
-        Expanded(
-          child: Center(
-            child: ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, child) {
-                if (_viewModel.isLoading) {
-                  return SizedBox.fromSize(
-                    size: Size(50, 50),
-                    child: CircularProgressIndicator(),
-                  );
-                } else if (_viewModel.error != null) {
-                  return Text("Error ${_viewModel.error}");
-                }
+    return Scaffold(
+      appBar: TopBar(titleText: "Recipe details"),
+      body: Column(
+        spacing: 5.0,
+        children: [
+          Expanded(
+            child: Center(
+              child: ListenableBuilder(
+                listenable: _viewModel,
+                builder: (context, child) {
+                  if (_viewModel.isLoading) {
+                    return SizedBox.fromSize(
+                      size: Size(50, 50),
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (_viewModel.error != null) {
+                    return Text("Error ${_viewModel.error}");
+                  }
 
-                return Padding(
-                  padding: EdgeInsetsGeometry.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  child: Column(
-                    spacing: 10,
-                    children: [
-                      if (_viewModel.recipe!.imageUri != null)
+                  return Padding(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    child: Column(
+                      spacing: 10,
+                      children: [
                         SizedBox.square(
                           dimension: 150,
-                          child: FadeInImage.assetNetwork(
-                            placeholder: "lib/assets/images/meal_list_item_thumbnail_placeholder.png",
-                            image: _viewModel.recipe!.imageUri!,
+                          child: AppImage(
+                            imageUri: _viewModel.recipe!.imageUri,
                           ),
                         ),
-                      Text(_viewModel.recipe!.name),
-                      Row(
-                        spacing: 5,
-                        children: [
-                          if (_viewModel.recipe!.area?.country != null)
-                            Chip(label: Text(_viewModel.recipe!.area!.country)),
-                          if (_viewModel.recipe!.categories?.name != null)
-                            Chip(
-                              label: Text(_viewModel.recipe!.categories!.name),
-                            ),
-                        ],
-                      ),
-                      if (_viewModel.recipe!.instruction != null)
-                        Text("${_viewModel.recipe!.instruction}"),
-                    ],
-                  ),
-                );
-              },
+                        Text(_viewModel.recipe!.name),
+                        Row(
+                          spacing: 5,
+                          children: [
+                            if (_viewModel.recipe!.area?.country != null)
+                              Chip(
+                                label: Text(_viewModel.recipe!.area!.country),
+                              ),
+                            if (_viewModel.recipe!.categories?.name != null)
+                              Chip(
+                                label: Text(
+                                  _viewModel.recipe!.categories!.name,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (_viewModel.recipe!.instruction != null)
+                          Text("${_viewModel.recipe!.instruction}"),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

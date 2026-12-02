@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/widgets/app_image.dart';
 
 class RecipeList extends StatelessWidget {
   final List<dynamic> recipes;
@@ -41,21 +40,7 @@ class _RecipeListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: recipe.imageUri != null
-          ? FadeInImage(
-              placeholder: const AssetImage(
-                'lib/assets/images/meal_list_item_thumbnail_placeholder.png',
-              ),
-              image: recipe.imageUri!.startsWith('http')
-                  ? NetworkImage(recipe.imageUri!)
-                  : FileImage(File(recipe.imageUri!)),
-            )
-          : FadeInImage(
-              placeholder: AssetImage(
-                'lib/assets/images/meal_list_item_thumbnail_placeholder.png',
-              ),
-              image: AssetImage('lib/assets/images/no-image.png'),
-            ),
+      leading: AppImage(imageUri: recipe.imageUri),
       title: Text(recipe.name),
       onTap: onTap,
     );
