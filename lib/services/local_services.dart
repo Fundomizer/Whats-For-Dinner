@@ -58,7 +58,7 @@ class LocalServices {
             )) // Funny ass double dot notation
             .getSingleOrNull();
 
-    if (hurl && recipe == null) {
+    if (hurl && recipe != null) {
       throw RecipeNameAlreadyUsed("Recipe name \"$name\" already in use");
     }
 
