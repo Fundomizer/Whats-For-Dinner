@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/enums/menu_item_values.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
+import 'package:whatsfordinner/widgets/dialogs/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/recipe_list.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -85,7 +87,47 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       final int recipeId = recipe.id;
                       context.push(
                         "${Routes.cookbookScreen.path}/recipe/$recipeId",
-                        extra: RecipeSource.local
+                        extra: RecipeSource.local,
+                      );
+                    },
+                    trailingBuilder: (recipe) {
+                      return PopupMenuButton(
+                        itemBuilder: (context) {
+                          return [
+                            PopupMenuItem(
+                              value: PopupItemValue.edit,
+                              child: ListTile(
+                                leading: Icon(Icons.edit),
+                                title: Text("Edit"),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: PopupItemValue.delete,
+                              child: ListTile(
+                                leading: Icon(Icons.delete),
+                                title: Text("Delete"),
+                              ),
+                            ),
+                          ];
+                        },
+                        onSelected: (value) async {
+                          switch (value) {
+                            case PopupItemValue.edit:
+                              // TODO add here logic later on
+                              break;
+                            case PopupItemValue.delete:
+                              final confirm = await showConfirmationDialog(
+                                context,
+                                title: "Delete recipe",
+                                message: "Are you sure you want to delete the recipe?",
+                              );
+
+                              if (confirm != null && confirm) {
+                                _viewModel.deleteRecipe(recipe.id);
+                              }
+                              break;
+                          }
+                        },
                       );
                     },
                   );

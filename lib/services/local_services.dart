@@ -95,4 +95,10 @@ class LocalServices {
       imageUri: recipe.imageUrl,
     );
   }
+
+  Future<void> deleteRecipe(int id) async {
+    await (_appDatabase.delete(
+      _appDatabase.recipes,
+    )..where((tbl) => tbl.id.equals(id))).go();
+  }
 }
