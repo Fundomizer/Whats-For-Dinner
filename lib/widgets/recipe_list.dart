@@ -5,8 +5,14 @@ import 'package:whatsfordinner/widgets/app_image.dart';
 class RecipeList extends StatelessWidget {
   final List<dynamic> recipes;
   final void Function(RecipePreview recipe)? onRecipeTap;
+  final Widget? trailing;
 
-  const RecipeList({super.key, required this.recipes, this.onRecipeTap});
+  const RecipeList({
+    super.key,
+    required this.recipes,
+    this.onRecipeTap,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +40,9 @@ class RecipeList extends StatelessWidget {
 class _RecipeListItem extends StatelessWidget {
   final RecipePreview recipe;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
-  const _RecipeListItem({super.key, required this.recipe, this.onTap});
+  const _RecipeListItem({super.key, required this.recipe, this.onTap, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +50,7 @@ class _RecipeListItem extends StatelessWidget {
       leading: AppImage(imageUri: recipe.imageUri),
       title: Text(recipe.name),
       onTap: onTap,
+      trailing: trailing,
     );
   }
 }
