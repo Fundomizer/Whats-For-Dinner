@@ -5,26 +5,26 @@ import 'package:whatsfordinner/widgets/app_image.dart';
 class RecipeList extends StatelessWidget {
   final List<dynamic> recipes;
   final void Function(RecipePreview recipe)? onRecipeTap;
-  final Widget? trailing;
+  final Widget Function(RecipePreview recipe)? trailingBuilder;
 
   const RecipeList({
     super.key,
     required this.recipes,
     this.onRecipeTap,
-    this.trailing,
+    this.trailingBuilder,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
       itemBuilder: (context, index) {
-        final recipe = recipes[index];
+        final recipe = recipes[index] as RecipePreview;
 
         return ListTile(
           leading: AppImage(imageUri: recipe.imageUri),
           title: Text(recipe.name),
           onTap: (onRecipeTap == null) ? null : () => onRecipeTap!(recipe),
-          trailing: trailing,
+          trailing: (trailingBuilder != null) ? trailingBuilder!(recipe) : null,
         );
       },
       separatorBuilder: (context, index) {
