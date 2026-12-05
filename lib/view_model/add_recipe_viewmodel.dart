@@ -37,7 +37,7 @@ class AddRecipeViewmodel extends ChangeNotifier {
         name: name,
         description: description,
         instructions: instructions,
-        imageUri: (relativePath != null || relativePath!.isNotEmpty)
+        imageUri: (relativePath != null)
             ? relativePath
             : null,
       );
@@ -62,6 +62,10 @@ class AddRecipeViewmodel extends ChangeNotifier {
       return Failure("Failed to pick an image");
     } finally {
       notifyListeners();
+    }
+
+    if (recipeImage == null) {
+      return Failure("No image selected");
     }
 
     return Success("Selected image ${recipeImage!.name}");
