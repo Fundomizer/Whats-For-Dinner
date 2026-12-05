@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
@@ -49,6 +50,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
               Padding(
                 padding: EdgeInsetsGeometry.directional(start: 10, end: 20),
                 child: FloatingActionButton(
+                  // TODO Should probably change this instead of using a FloatingActionButton
                   heroTag: "refreshRecipes",
                   onPressed: _viewModel.loadRecipes,
                   child: Icon(Icons.refresh),
@@ -77,7 +79,16 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       ],
                     );
                   }
-                  return RecipeList(recipes: _viewModel.recipes);
+                  return RecipeList(
+                    recipes: _viewModel.recipes,
+                    onRecipeTap: (recipe) {
+                      final int recipeId = recipe.id;
+                      context.push(
+                        "${Routes.cookbookScreen.path}/recipe/$recipeId",
+                        extra: RecipeSource.local
+                      );
+                    },
+                  );
                 },
               ),
             ),
