@@ -20,9 +20,11 @@ class RecipeList extends StatelessWidget {
       itemBuilder: (context, index) {
         final recipe = recipes[index];
 
-        return _RecipeListItem(
-          recipe: recipe,
+        return ListTile(
+          leading: AppImage(imageUri: recipe.imageUri),
+          title: Text(recipe.name),
           onTap: (onRecipeTap == null) ? null : () => onRecipeTap!(recipe),
+          trailing: trailing,
         );
       },
       separatorBuilder: (context, index) {
@@ -33,24 +35,6 @@ class RecipeList extends StatelessWidget {
       },
       itemCount: recipes.length,
       padding: EdgeInsets.symmetric(vertical: 16),
-    );
-  }
-}
-
-class _RecipeListItem extends StatelessWidget {
-  final RecipePreview recipe;
-  final VoidCallback? onTap;
-  final Widget? trailing;
-
-  const _RecipeListItem({super.key, required this.recipe, this.onTap, this.trailing});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: AppImage(imageUri: recipe.imageUri),
-      title: Text(recipe.name),
-      onTap: onTap,
-      trailing: trailing,
     );
   }
 }
