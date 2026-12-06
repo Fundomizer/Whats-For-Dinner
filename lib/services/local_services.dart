@@ -65,21 +65,16 @@ class LocalServices {
     return recipe == null;
   }
 
-  Future<List<models.RecipePreview>> fetchRecipes() async {
-    List<Recipe> recipes = await _appDatabase
-        .select(_appDatabase.recipes)
-        .get();
-    List<models.RecipePreview> recipePreview = [];
-    for (Recipe recipe in recipes) {
-      recipePreview.add(
-        models.RecipePreview(
+  Stream<List<models.RecipePreview>> fetchRecipes() {
+    return _appDatabase.select(_appDatabase.recipes).watch().map((recipes) {
+      return recipes.map((recipe) {
+        return models.RecipePreview(
           id: recipe.id,
           name: recipe.name,
           imageUri: recipe.imageUrl,
-        ),
-      );
-    }
-    return recipePreview;
+        );
+      }).toList();
+    });
   }
 
   Future<models.Recipe> fetchRecipe(int id) async {

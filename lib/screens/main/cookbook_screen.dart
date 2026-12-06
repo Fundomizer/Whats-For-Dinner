@@ -49,30 +49,31 @@ class _CooksookScreenState extends State<CookbookScreen> {
                   ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsetsGeometry.directional(start: 10, end: 20),
-                child: FloatingActionButton(
-                  // TODO Should probably change this instead of using a FloatingActionButton
-                  heroTag: "refreshRecipes",
-                  onPressed: _viewModel.loadRecipes,
-                  child: Icon(Icons.refresh),
-                ),
-              ),
             ],
           ),
           Expanded(
             child: Center(
-              child: ListenableBuilder(
-                listenable: _viewModel,
-                builder: (context, child) {
-                  if (_viewModel.isLoading) {
+              child: StreamBuilder(
+                stream: _viewModel.recipes,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
                     return SizedBox.fromSize(
                       size: Size(50, 50),
                       child: CircularProgressIndicator(),
                     );
-                  } else if (_viewModel.error != null) {
-                    return Text("Error ${_viewModel.error}");
-                  } else if (_viewModel.recipes.isEmpty) {
+                  }
+
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text(
+                        'Error loading recipes. Might be a problem with the Stream',
+                      ),
+                    );
+                  }
+
+                  final recipes = snapshot.data ?? [];
+
+                  if (recipes.isEmpty) {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -81,8 +82,9 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       ],
                     );
                   }
+
                   return RecipeList(
-                    recipes: _viewModel.recipes,
+                    recipes: recipes,
                     onRecipeTap: (recipe) {
                       final int recipeId = recipe.id;
                       context.push(

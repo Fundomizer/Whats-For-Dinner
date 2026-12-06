@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/utils/result.dart';
 import 'package:whatsfordinner/view_model/add_recipe_viewmodel.dart';
@@ -121,6 +122,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     final snackbar = SnackBar(content: Text(message));
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
+    context.pop();
   }
 
   Widget imagePreview() {
