@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/utils/result.dart';
-import 'package:whatsfordinner/view_model/add_recipe_viewmodel.dart';
+import 'package:whatsfordinner/view_model/recipe_form_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_image_picker.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
-class AddRecipeScreen extends StatefulWidget {
-  const AddRecipeScreen({super.key});
+class RecipeFormScreen extends StatefulWidget {
+  const RecipeFormScreen({super.key});
 
   @override
-  State<AddRecipeScreen> createState() => _AddRecipeScreenState();
+  State<RecipeFormScreen> createState() => _RecipeFormScreenState();
 }
 
-class _AddRecipeScreenState extends State<AddRecipeScreen> {
-  final AddRecipeViewmodel _viewModel = AddRecipeViewmodel();
+class _RecipeFormScreenState extends State<RecipeFormScreen> {
+  final RecipeFormViewmodel _viewModel = RecipeFormViewmodel();
   final _formKey = GlobalKey<FormState>();
   final RecipeDto _recipeDto = RecipeDto();
   final Map<String, TextEditingController> _controllers = {

@@ -6,15 +6,16 @@ import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/utils/result.dart';
 
-class AddRecipeViewmodel extends ChangeNotifier {
+class RecipeFormViewmodel extends ChangeNotifier {
   final LocalServices _localServices = getIt<LocalServices>();
   final ImageServices _imageServices = getIt<ImageServices>();
   bool isLoading;
   Exception? error;
   PlatformFile? recipeImage;
 
-  AddRecipeViewmodel({this.isLoading = false, this.error});
+  RecipeFormViewmodel({this.isLoading = false, this.error});
 
+  // TODO make Result object be only used in the services
   Future<Result<String>> saveRecipe({
     required String name,
     String? description,
