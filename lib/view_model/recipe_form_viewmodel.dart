@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/exceptions/db_exceptions.dart';
 import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/image_services.dart';
@@ -12,8 +13,14 @@ class RecipeFormViewmodel extends ChangeNotifier {
   bool isLoading;
   Exception? error;
   PlatformFile? recipeImage;
+  String? existingImageUrl;
 
-  RecipeFormViewmodel({this.isLoading = false, this.error});
+  RecipeFormViewmodel({
+    this.isLoading = false,
+    this.error,
+    this.existingImageUrl,
+    this.recipeImage,
+  });
 
   // TODO make Result object be only used in the services
   Future<Result<String>> saveRecipe({
@@ -70,6 +77,10 @@ class RecipeFormViewmodel extends ChangeNotifier {
     }
 
     return Success(value: "Selected image ${recipeImage!.name}");
+  }
+
+  Future<Recipe> loadRecipe(int id) async {
+    return _localServices.fetchRecipe(id);
   }
 
   void clearSelectedImage() {

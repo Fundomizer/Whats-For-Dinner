@@ -3,13 +3,17 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/utils/result.dart';
 import 'package:whatsfordinner/view_model/recipe_form_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_image_picker.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class RecipeFormScreen extends StatefulWidget {
-  const RecipeFormScreen({super.key});
+  final RecipeFormMode _mode;
+  final int? _recipeId;
+
+  const RecipeFormScreen({super.key, required this._mode, this._recipeId});
 
   @override
   State<RecipeFormScreen> createState() => _RecipeFormScreenState();
@@ -27,8 +31,15 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    initEditMode();
+
     return Scaffold(
-      appBar: TopBar(titleText: "Add a recipe"),
+      appBar: TopBar(
+        titleText: switch (widget._mode) {
+          RecipeFormMode.add => "Add a recipe",
+          RecipeFormMode.edit => "Edit recipe details",
+        },
+      ),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
@@ -94,7 +105,10 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                       ),
                       ElevatedButton(
                         onPressed: () => handleSubmit(context),
-                        child: Text("Add Recipe"),
+                        child: Text(switch (widget._mode) {
+                          RecipeFormMode.add => "Add recipe",
+                          RecipeFormMode.edit => "Update recipe",
+                        }),
                       ),
                     ],
                   ),
@@ -105,6 +119,16 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         },
       ),
     );
+  }
+
+  void initEditMode() async {
+    Recipe recipe = await _viewModel.loadRecipe(widget._recipeId!);
+
+    setState(() {
+      _controllers['name']!.text = recipe.name;
+      _controllers['description']!.text = recipe.description!;
+      _controllers['instruction']!.text = recipe.instruction!;
+    });
   }
 
   void handleSubmit(BuildContext context) async {

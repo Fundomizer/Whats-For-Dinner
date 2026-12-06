@@ -1,0 +1,1 @@
+enum RecipeFormMode { add, edit }

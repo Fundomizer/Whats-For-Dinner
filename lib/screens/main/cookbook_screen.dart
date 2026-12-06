@@ -115,7 +115,9 @@ class _CooksookScreenState extends State<CookbookScreen> {
                         onSelected: (value) async {
                           switch (value) {
                             case PopupItemValue.edit:
-                              // TODO add here logic later on
+                              context.push(
+                                "${Routes.cookbookScreen.path}/recipe/${recipe.id}/edit",
+                              );
                               break;
                             case PopupItemValue.delete:
                               final confirm = await showConfirmationDialog(

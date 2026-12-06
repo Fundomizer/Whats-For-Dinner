@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
 import 'package:whatsfordinner/screens/recipe_form_screen.dart';
@@ -65,7 +66,7 @@ class AppRouter {
                   GoRoute(
                     path: "recipe/add",
                     builder: (context, state) {
-                      return RecipeFormScreen();
+                      return RecipeFormScreen(mode: RecipeFormMode.add);
                     },
                   ),
                   GoRoute(
@@ -75,6 +76,17 @@ class AppRouter {
                       final RecipeSource source = state.extra as RecipeSource;
 
                       return RecipeDetailsScreen(recipeId: id, source: source);
+                    },
+                  ),
+                  GoRoute(
+                    path: "recipe/:id/edit",
+                    builder: (context, state) {
+                      final int id = int.parse(state.pathParameters["id"]!);
+
+                      return RecipeFormScreen(
+                        mode: RecipeFormMode.edit,
+                        recipeId: id,
+                      );
                     },
                   ),
                 ],
