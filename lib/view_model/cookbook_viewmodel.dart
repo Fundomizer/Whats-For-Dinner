@@ -40,7 +40,7 @@ class CookbookViewmodel extends ChangeNotifier {
       // TODO expand on error handling later on
       error = exception;
     } finally {
-      loadRecipes();
+      await loadRecipes(); // TODO, there's probably a better way to update the list rather than loading in all the recipes again
       isLoading = false;
       notifyListeners();
     }
