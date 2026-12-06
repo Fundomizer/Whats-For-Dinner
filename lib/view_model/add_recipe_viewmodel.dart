@@ -37,21 +37,21 @@ class AddRecipeViewmodel extends ChangeNotifier {
         name: name,
         description: description,
         instructions: instructions,
-        imageUri: (relativePath != null)
-            ? relativePath
-            : null,
+        imageUri: (relativePath != null) ? relativePath : null,
       );
-      return Success("Added in recipe \"$name\".");
+      return Success(value: "Added in recipe \"$name\".");
     } on RecipeNameAlreadyUsed catch (_) {
-      return Failure("Recipe name: \"$name\" already in use.");
+      return Failure(value: "Recipe name: \"$name\" already in use.");
     } on Exception catch (exception) {
       error = exception;
-      Failure("Could not add recipe. Error occured: $exception");
+      Failure(value: "Could not add recipe. Error occured: $exception");
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return Failure("Could not add recipe. An Unkown error was not handled");
+    return Failure(
+      value: "Could not add recipe. An Unkown error was not handled",
+    );
   }
 
   Future<Result<String>> selectRecipeImage() async {
@@ -59,16 +59,16 @@ class AddRecipeViewmodel extends ChangeNotifier {
       recipeImage = await _imageServices.pickImage();
     } on Exception catch (exception) {
       print("Exception: $exception");
-      return Failure("Failed to pick an image");
+      return Failure(value: "Failed to pick an image");
     } finally {
       notifyListeners();
     }
 
     if (recipeImage == null) {
-      return Failure("No image selected");
+      return Failure(value: "No image selected");
     }
 
-    return Success("Selected image ${recipeImage!.name}");
+    return Success(value: "Selected image ${recipeImage!.name}");
   }
 
   void clearSelectedImage() {

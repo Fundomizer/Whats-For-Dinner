@@ -52,11 +52,11 @@ class RecipeDetailsViewModel extends ChangeNotifier {
     } on Exception catch (e) {
       // Unseen errors here
       error = e;
-      return Failure("Unknown error: $e");
+      return Failure(value: "Unknown error: $e");
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return Failure("Could not load recipe");
+    return Failure(value: "Could not load recipe");
   }
 }

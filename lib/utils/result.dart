@@ -1,13 +1,15 @@
-sealed class Result<T> {}
-
-final class Success<T> extends Result<T> {
+sealed class Result<T> {
+  /// Result value. It can be a message, an object, etc.
   final T value;
 
-  Success(this.value);
+  Result({required this.value});
+}
+
+final class Success<T> extends Result<T> {
+  Success({required super.value});
 }
 
 final class Failure<T> extends Result<T> {
-  final T value;
-
-  Failure(this.value);
+  final Exception? error;
+  Failure({this.error, required super.value});
 }
