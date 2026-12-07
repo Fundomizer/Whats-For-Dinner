@@ -21,35 +21,25 @@ class RecipeFormScreen extends StatefulWidget {
 class _RecipeFormScreenState extends State<RecipeFormScreen> {
   final RecipeFormViewmodel _viewModel = RecipeFormViewmodel();
   final _formKey = GlobalKey<FormState>();
-  final RecipeDto _recipeDto = RecipeDto();
   final Map<String, TextEditingController> _controllers = {
     "name": TextEditingController(),
     "description": TextEditingController(),
     "instruction": TextEditingController(),
   };
+  bool get _isEditing => widget._mode == RecipeFormMode.edit;
 
   @override
   initState() {
     super.initState();
 
-    switch (widget._mode) {
-      case RecipeFormMode.add:
-        // TODO I really need to optimise this code here holy it sucks
-        break;
-      case RecipeFormMode.edit:
-        initEditMode();
-        break;
-    }
+    if (_isEditing) initEditMode();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TopBar(
-        titleText: switch (widget._mode) {
-          RecipeFormMode.add => "Add a recipe",
-          RecipeFormMode.edit => "Edit recipe details",
-        },
+        titleText: (_isEditing) ? "Edit recipe details" : "Add a recipe",
       ),
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -90,9 +80,6 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
                           return null;
                         },
-                        onChanged: (value) {
-                          _recipeDto.name = value.trim();
-                        },
                       ),
                       TextFormField(
                         decoration: InputDecoration(
@@ -100,9 +87,6 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                           border: OutlineInputBorder(),
                         ),
                         controller: _controllers['description'],
-                        onChanged: (value) {
-                          _recipeDto.description = value.trim();
-                        },
                       ),
                       TextFormField(
                         decoration: InputDecoration(
@@ -110,19 +94,12 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                           border: OutlineInputBorder(),
                         ),
                         controller: _controllers['instruction'],
-                        onChanged: (value) {
-                          _recipeDto.instruction = value.trim();
-                        },
                       ),
                       ElevatedButton(
-                        onPressed: switch (widget._mode) {
-                          RecipeFormMode.add => () => handleSubmit(context),
-                          RecipeFormMode.edit => () => handleUpdate(context),
-                        },
-                        child: Text(switch (widget._mode) {
-                          RecipeFormMode.add => "Add recipe",
-                          RecipeFormMode.edit => "Update recipe",
-                        }),
+                        onPressed: () => handleSubmit(),
+                        child: Text(
+                          (_isEditing) ? "Update recipe" : "Add recipe",
+                        ),
                       ),
                     ],
                   ),
@@ -135,57 +112,65 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     );
   }
 
-  void initEditMode() async {
-    bool success = await _viewModel.loadRecipe(widget._recipeId!);
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  Future<void> initEditMode() async {
+    final success = await _viewModel.loadRecipe(widget._recipeId!);
+    if (!mounted) return;
 
     if (success) {
-      Recipe recipe = _viewModel.existingRecipe!;
-
-      setState(() {
-        _controllers['name']!.text = recipe.name;
-        (recipe.description != null)
-            ? _controllers['description']!.text = recipe.description!
-            : null;
-        (recipe.instruction != null)
-            ? _controllers['instruction']!.text = recipe.instruction!
-            : null;
-      });
+      final recipe = _viewModel.existingRecipe!;
+      _controllers['name']!.text = recipe.name;
+      _controllers['description']!.text = recipe.description ?? '';
+      _controllers['instruction']!.text = recipe.instruction ?? '';
     } else {
-      final snackbar = SnackBar(content: Text(_viewModel.errorMessage!));
-      ScaffoldMessenger.of(context).showSnackBar(snackbar);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_viewModel.errorMessage ?? "Couldn't load recipe"),
+        ),
+      );
+      context.pop();
     }
   }
 
-  void handleSubmit(BuildContext context) async {
+  Future<void> handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    bool success = await _viewModel.saveRecipe(
-      name: _recipeDto.name!,
-      description: _recipeDto.description,
-      instructions: _recipeDto.instruction,
-    );
+    final name = _controllers['name']!.text.trim();
+    final description = _nullIfEmpty(_controllers['description']!.text);
+    final instruction = _nullIfEmpty(_controllers['instruction']!.text);
 
-    final message = (success)
-        ? "Recipe has been added"
-        : _viewModel.errorMessage;
+    final success = _isEditing
+        ? await _viewModel.updateRecipe(
+            RecipeDto(
+              id: widget._recipeId,
+              name: name,
+              description: description,
+              instruction: instruction,
+            ),
+          )
+        : await _viewModel.saveRecipe(
+            name: name,
+            description: description,
+            instructions: instruction,
+          );
 
-    final snackbar = SnackBar(content: Text(message!));
-    ScaffoldMessenger.of(context).showSnackBar(snackbar);
-    if (success)
-      context.pop(); // TODO this should only back if the adding was successful
-  }
+    if (!mounted) return;
 
-  void handleUpdate(BuildContext context) {
-    print("Name: ${_controllers["name"]!.text}");
+    final message = success
+        ? (_isEditing ? "Recipe updated" : "Recipe has been added")
+        : _viewModel.errorMessage ?? "Something went wrong";
 
-    _viewModel.updateRecipe(
-      RecipeDto(
-        id: widget._recipeId,
-        name: _controllers["name"]!.text,
-        description: _controllers["description"]!.text,
-        instruction: _controllers["instruction"]!.text,
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    if (success) context.pop();
   }
 
   Widget imagePreview() {
@@ -214,4 +199,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
       ],
     );
   }
+
+  // TODO Might be a better idea to put this into a utilities for strings
+  String? _nullIfEmpty(String s) => s.trim().isEmpty ? null : s.trim();
 }
