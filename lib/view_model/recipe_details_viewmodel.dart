@@ -5,7 +5,6 @@ import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
-import 'package:whatsfordinner/utils/result.dart';
 
 class RecipeDetailsViewModel extends ChangeNotifier {
   Exception? error;
