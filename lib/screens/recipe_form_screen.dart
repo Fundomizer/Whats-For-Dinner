@@ -148,15 +148,12 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   void handleSubmit(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
 
-    Result<String> result = await _viewModel.saveRecipe(
+    String result = await _viewModel.saveRecipe(
       name: _recipeDto.name!,
       description: _recipeDto.description,
       instructions: _recipeDto.instruction,
     );
-    final message = switch (result) {
-      Success<String>() => result.value,
-      Failure<String>() => result.value,
-    };
+    final message = result;
 
     final snackbar = SnackBar(content: Text(message));
     ScaffoldMessenger.of(context).showSnackBar(snackbar);

@@ -39,7 +39,7 @@ class RecipeDetailsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Result<String>> loadLocalRecipe(int recipeId) async {
+  Future<String> loadLocalRecipe(int recipeId) async {
     isLoading = true;
     error = null;
     notifyListeners();
@@ -51,11 +51,11 @@ class RecipeDetailsViewModel extends ChangeNotifier {
     } on Exception catch (e) {
       // Unseen errors here
       error = e;
-      return Failure(value: "Unknown error: $e");
+      return "Unknown error: $e";
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return Failure(value: "Could not load recipe");
+    return "Could not load recipe";
   }
 }

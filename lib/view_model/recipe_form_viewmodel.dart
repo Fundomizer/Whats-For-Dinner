@@ -6,7 +6,6 @@ import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 
-
 class RecipeFormViewmodel extends ChangeNotifier {
   final LocalServices _localServices = getIt<LocalServices>();
   final ImageServices _imageServices = getIt<ImageServices>();
@@ -23,7 +22,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
   });
 
   // TODO make Result object be only used in the services
-  Future<Result<String>> saveRecipe({
+  Future<String> saveRecipe({
     required String name,
     String? description,
     String? instructions,
@@ -33,8 +32,6 @@ class RecipeFormViewmodel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _localServices.isNameAvailable(name, hurl: true);
-
       String? relativePath;
 
       if (recipeImage != null) {
@@ -47,36 +44,33 @@ class RecipeFormViewmodel extends ChangeNotifier {
         instructions: instructions,
         imageUri: (relativePath != null) ? relativePath : null,
       );
-      return Success(value: "Added in recipe \"$name\".");
+      return "Added in recipe \"$name\".";
     } on RecipeNameAlreadyUsed catch (_) {
-      return Failure(value: "Recipe name: \"$name\" already in use.");
+      return "Recipe name: \"$name\" already in use.";
     } on Exception catch (exception) {
       error = exception;
-      Failure(value: "Could not add recipe. Error occured: $exception");
+      "Could not add recipe. Error occured: $exception";
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return Failure(
-      value: "Could not add recipe. An Unkown error was not handled",
-    );
+    return "Could not add recipe. An Unkown error was not handled";
   }
 
-  Future<Result<String>> selectRecipeImage() async {
+  Future<String> selectRecipeImage() async {
     try {
       recipeImage = await _imageServices.pickImage();
     } on Exception catch (exception) {
-      print("Exception: $exception");
-      return Failure(value: "Failed to pick an image");
+      return "Failed to pick an image $exception";
     } finally {
       notifyListeners();
     }
 
     if (recipeImage == null) {
-      return Failure(value: "No image selected");
+      return "No image selected";
     }
 
-    return Success(value: "Selected image ${recipeImage!.name}");
+    return "Selected image ${recipeImage!.name}";
   }
 
   Future<Recipe> loadRecipe(int id) async {
@@ -84,7 +78,6 @@ class RecipeFormViewmodel extends ChangeNotifier {
   }
 
   Future<void> updateRecipe(RecipeDto recipe) async {
-    print(recipe.name);
     await _localServices.updateRecipe(recipe.toRecipe());
   }
 
