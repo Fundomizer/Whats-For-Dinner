@@ -4,27 +4,35 @@ import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 
 class CookbookViewmodel extends ChangeNotifier {
-  Exception? error;
+  String? errorMessage;
   bool isLoading;
   final LocalServices _services = getIt<LocalServices>();
 
-  CookbookViewmodel({this.error, this.isLoading = false});
+  CookbookViewmodel({this.errorMessage, this.isLoading = false});
 
   Stream<List<RecipePreview>> get recipes => _services.fetchRecipes();
-  
-  Future<void> deleteRecipe(int id) async {
+
+  Future<bool> deleteRecipe(int id) async {
     isLoading = true;
-    error = null;
+    errorMessage = null;
     notifyListeners();
 
     try {
-      await _services.deleteRecipe(id);
-    } on Exception catch (exception) {
-      // TODO expand on error handling later on
-      error = exception;
+      int rows = await _services.deleteRecipe(id);
+
+      if (rows != 1) {
+        errorMessage = "Could not delete recipe";
+        return false;
+      }
+
+      return true;
+    } on Exception catch (e) {
+      errorMessage = "Unhandled error: $e";
     } finally {
       isLoading = false;
       notifyListeners();
     }
+
+    return false;
   }
 }
