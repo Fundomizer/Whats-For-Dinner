@@ -87,6 +87,10 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                               ),
                           ],
                         ),
+
+                        if (_viewModel.recipe!.description != null)
+                          Text("${_viewModel.recipe!.description}"),
+
                         if (_viewModel.recipe!.instruction != null)
                           Text("${_viewModel.recipe!.instruction}"),
                       ],
