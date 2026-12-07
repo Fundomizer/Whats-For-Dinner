@@ -8,6 +8,7 @@ import 'package:whatsfordinner/services/online_recipes.dart';
 
 class RecipeDetailsViewModel extends ChangeNotifier {
   Exception? error;
+  String? errorMessage;
   bool isLoading;
   final MealDBService _onlineService = getIt<MealDBService>();
   final LocalServices _localServices = getIt<LocalServices>();
@@ -20,42 +21,54 @@ class RecipeDetailsViewModel extends ChangeNotifier {
     this.recipeId = 0,
   });
 
-  Future<void> loadOnlineRecipe(int recipeId) async {
+  Future<bool> loadOnlineRecipe(int recipeId) async {
     isLoading = true;
-    error = null;
+    recipe = null;
     notifyListeners();
     try {
       recipe = await _onlineService.fetchById(recipeId);
-    } on HttpException catch (e) {
-      // TODO add proper exception handling here later on
-      error = e;
-    } on HandshakeException catch (e) {
-      error = e;
-    } on Exception catch (e) {
-      // Unseen errors here
-      error = e;
-    }
-    isLoading = false;
-    notifyListeners();
-  }
 
-  Future<String> loadLocalRecipe(int recipeId) async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
-    try {
-      recipe = await _localServices.fetchRecipe(recipeId);
-    } on HttpException catch (e) {
-      // TODO add proper exception handling here later on
-      error = e;
+      if (recipe == null) {
+        errorMessage = "Could not load recipe";
+        return false;
+      }
+
+      return true;
+    } on HttpException catch (_) {
+      errorMessage =
+          "Can't fetch recipe. Please check your internet connection.";
+    } on HandshakeException catch (e) {
+      errorMessage = "Handshake error: $e";
     } on Exception catch (e) {
       // Unseen errors here
       error = e;
-      return "Unknown error: $e";
     } finally {
       isLoading = false;
       notifyListeners();
     }
-    return "Could not load recipe";
+    return false;
+  }
+
+  Future<bool> loadLocalRecipe(int recipeId) async {
+    isLoading = true;
+    errorMessage = null;
+    recipe = null;
+    notifyListeners();
+    try {
+      recipe = await _localServices.fetchRecipe(recipeId);
+      if (recipe == null) {
+        errorMessage = "Could not load recipe";
+        return false;
+      }
+
+      return true;
+    } on Exception catch (e) {
+      // Unseen errors here
+      errorMessage = "Unknown error: $e";
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+    return false;
   }
 }
