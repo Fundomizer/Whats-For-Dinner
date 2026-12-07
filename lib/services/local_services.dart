@@ -96,4 +96,20 @@ class LocalServices {
       _appDatabase.recipes,
     )..where((tbl) => tbl.id.equals(id))).go();
   }
+
+  Future<void> updateRecipe(models.Recipe updatedRecipe) async {
+    int rowsAffected =
+        await (_appDatabase.update(
+          _appDatabase.recipes,
+        )..where((table) => table.id.equals(updatedRecipe.id))).write(
+          RecipesCompanion(
+            name: Value(updatedRecipe.name),
+            description: Value.absentIfNull(updatedRecipe.description),
+            instruction: Value.absentIfNull(updatedRecipe.instruction),
+            imageUrl: Value.absentIfNull(updatedRecipe.imageUri),
+          ),
+        );
+
+    print("Affected rows by update: $rowsAffected");
+  }
 }

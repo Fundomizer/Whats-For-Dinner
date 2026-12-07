@@ -30,9 +30,21 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   };
 
   @override
-  Widget build(BuildContext context) {
-    initEditMode();
+  initState() {
+    super.initState();
 
+    switch (widget._mode) {
+      case RecipeFormMode.add:
+        // TODO I really need to optimise this code here holy it sucks
+        break;
+      case RecipeFormMode.edit:
+        initEditMode();
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: TopBar(
         titleText: switch (widget._mode) {
@@ -104,7 +116,10 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                         },
                       ),
                       ElevatedButton(
-                        onPressed: () => handleSubmit(context),
+                        onPressed: switch (widget._mode) {
+                          RecipeFormMode.add => () => handleSubmit(context),
+                          RecipeFormMode.edit => () => handleUpdate(context),
+                        },
                         child: Text(switch (widget._mode) {
                           RecipeFormMode.add => "Add recipe",
                           RecipeFormMode.edit => "Update recipe",
@@ -146,7 +161,20 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
     final snackbar = SnackBar(content: Text(message));
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
-    context.pop();
+    context.pop(); // TODO this should only back if the adding was successful
+  }
+
+  void handleUpdate(BuildContext context) {
+    print("Name: ${_controllers["name"]!.text}");
+
+    _viewModel.updateRecipe(
+      RecipeDto(
+        id: widget._recipeId,
+        name: _controllers["name"]!.text,
+        description: _controllers["description"]!.text,
+        instruction: _controllers["instruction"]!.text,
+      ),
+    );
   }
 
   Widget imagePreview() {

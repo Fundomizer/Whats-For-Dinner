@@ -57,6 +57,7 @@ class Recipe {
 
 /// Data transfer object version of `Recipe`
 class RecipeDto {
+  int? id;
   String? name;
   String? description;
   String? instruction;
@@ -64,6 +65,7 @@ class RecipeDto {
   Country? area;
   RecipeCategories? categories;
   RecipeDto({
+    this.id,
     this.name,
     this.description,
     this.instruction,
@@ -71,6 +73,20 @@ class RecipeDto {
     this.area,
     this.categories,
   });
+
+  /// Converts the Dto object into a Recipe object.
+  /// If the ID is null defaults the ID to 0 instead,
+  /// If the string properties are null defaults to an empty string `""`
+  /// TODO implement Country and Categories properties later on.
+  Recipe toRecipe() {
+    return Recipe(
+      id: id ?? 0,
+      name: name ?? "",
+      description: description ?? "",
+      instruction: instruction ?? "",
+      imageUri: imageUri ?? "",
+    );
+  }
 }
 
 /// Lightweight copy of the Recipe object.

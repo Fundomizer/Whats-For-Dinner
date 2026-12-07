@@ -83,6 +83,11 @@ class RecipeFormViewmodel extends ChangeNotifier {
     return _localServices.fetchRecipe(id);
   }
 
+  Future<void> updateRecipe(RecipeDto recipe) async {
+    print(recipe.name);
+    await _localServices.updateRecipe(recipe.toRecipe());
+  }
+
   void clearSelectedImage() {
     try {
       recipeImage = null;
