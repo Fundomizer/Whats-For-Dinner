@@ -136,28 +136,43 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   }
 
   void initEditMode() async {
-    Recipe recipe = await _viewModel.loadRecipe(widget._recipeId!);
+    bool success = await _viewModel.loadRecipe(widget._recipeId!);
 
-    setState(() {
-      _controllers['name']!.text = recipe.name;
-      _controllers['description']!.text = recipe.description!;
-      _controllers['instruction']!.text = recipe.instruction!;
-    });
+    if (success) {
+      Recipe recipe = _viewModel.existingRecipe!;
+
+      setState(() {
+        _controllers['name']!.text = recipe.name;
+        (recipe.description != null)
+            ? _controllers['description']!.text = recipe.description!
+            : null;
+        (recipe.instruction != null)
+            ? _controllers['instruction']!.text = recipe.instruction!
+            : null;
+      });
+    } else {
+      final snackbar = SnackBar(content: Text(_viewModel.errorMessage!));
+      ScaffoldMessenger.of(context).showSnackBar(snackbar);
+    }
   }
 
   void handleSubmit(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
 
-    String result = await _viewModel.saveRecipe(
+    bool success = await _viewModel.saveRecipe(
       name: _recipeDto.name!,
       description: _recipeDto.description,
       instructions: _recipeDto.instruction,
     );
-    final message = result;
 
-    final snackbar = SnackBar(content: Text(message));
+    final message = (success)
+        ? "Recipe has been added"
+        : _viewModel.errorMessage;
+
+    final snackbar = SnackBar(content: Text(message!));
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
-    context.pop(); // TODO this should only back if the adding was successful
+    if (success)
+      context.pop(); // TODO this should only back if the adding was successful
   }
 
   void handleUpdate(BuildContext context) {

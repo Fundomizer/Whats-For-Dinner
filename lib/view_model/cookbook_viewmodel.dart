@@ -7,10 +7,11 @@ class CookbookViewmodel extends ChangeNotifier {
   Exception? error;
   bool isLoading;
   final LocalServices _services = getIt<LocalServices>();
-  Stream<List<RecipePreview>> get recipes => _services.fetchRecipes();
 
   CookbookViewmodel({this.error, this.isLoading = false});
 
+  Stream<List<RecipePreview>> get recipes => _services.fetchRecipes();
+  
   Future<void> deleteRecipe(int id) async {
     isLoading = true;
     error = null;
