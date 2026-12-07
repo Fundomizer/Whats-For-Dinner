@@ -9,47 +9,53 @@ import 'package:whatsfordinner/enums/recipe_tags.dart';
 class RecipeViewModel extends ChangeNotifier {
   List<RecipePreview> recipes = [];
   Recipe recipe = Recipe(id: 0, name: '');
-  Exception? error;
+  String? errorMessage;
   bool isLoading;
   final MealDBService _service = getIt<MealDBService>();
 
-  RecipeViewModel({this.error, this.isLoading = false}) {
+  RecipeViewModel({this.isLoading = false, this.errorMessage}) {
     loadByCountry();
   }
 
-  Future<void> loadByCountry({Country area = Country.philippines}) async {
+  Future<bool> loadByCountry({Country area = Country.philippines}) async {
     isLoading = true;
-    error = null;
+    errorMessage = null;
     notifyListeners();
 
     try {
       recipes = await _service.fetchByArea(area);
-    } on HttpException catch (e) {
-      // TODO add proper exception handling here later on
-      error = e;
+
+      // Still successful if there are no recipes fetched
+      // Only failure if it hits an exception or error
+      return true;
+    } on HttpException catch (_) {
+      errorMessage =
+          "Can't fetch recipe. Please check your internet connection.";
     } on Exception catch (e) {
       // Unseen errors here
-      error = e;
+      errorMessage = "Unhandled error: $e";
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
 
-    isLoading = false;
-    notifyListeners();
+    return false;
   }
 
   Future<void> loadByName({String recipeName = ""}) async {
-    recipeName = recipeName.trim();
-
     isLoading = true;
-    error = null;
+    errorMessage = null;
     notifyListeners();
 
     try {
+      recipeName = recipeName.trim();
       recipes = await _service.fetchByName(recipeName);
-    } on HttpException catch (e) {
-      error = e;
+    } on HttpException catch (_) {
+      errorMessage =
+          "Can't fetch recipe. Please check your internet connection.";
     } on Exception catch (e) {
       // Unseen errors here
-      error = e;
+      errorMessage = "Unhandled error: $e";
     }
 
     isLoading = false;

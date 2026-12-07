@@ -87,8 +87,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       size: Size(50, 50),
                       child: CircularProgressIndicator(),
                     );
-                  } else if (_viewModel.error != null) {
-                    return Text("Error ${_viewModel.error}");
+                  } else if (_viewModel.errorMessage != null) {
+                    return Text("${_viewModel.errorMessage}");
                   } else if (_viewModel.recipes.isEmpty) {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
