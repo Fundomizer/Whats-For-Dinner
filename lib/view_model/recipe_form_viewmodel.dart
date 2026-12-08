@@ -14,6 +14,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
   Recipe? existingRecipe;
   PlatformFile? recipeImage;
   String? existingImageUrl;
+  String? originalImageUrl;
 
   RecipeFormViewmodel({
     this.isLoading = false,
@@ -86,6 +87,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
     try {
       existingRecipe = await _localServices.fetchRecipe(id);
       existingImageUrl = existingRecipe?.imageUri;
+      originalImageUrl = existingRecipe?.imageUri;
       return true;
     } on RecipeDoesNotExist catch (_) {
       errorMessage = "Could not load the recipe. It does not exist.";
@@ -106,7 +108,21 @@ class RecipeFormViewmodel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (recipeImage != null) {
+        recipe.imageUri = await _imageServices.saveImage(recipeImage!);
+      }
+
       await _localServices.updateRecipe(recipe.toRecipe());
+      
+      if (originalImageUrl != null && originalImageUrl != recipe.imageUri) {
+        await _imageServices.deleteImage(originalImageUrl!);
+      }
+
+      // Update our tracked original image.
+      originalImageUrl = recipe.imageUri;
+      existingImageUrl = recipe.imageUri;
+      recipeImage = null;
+
       return true;
     } on RecipeNameAlreadyUsed catch (_) {
       errorMessage = "Recipe name '${recipe.name}' already used";
