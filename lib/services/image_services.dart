@@ -5,31 +5,23 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 
 class ImageServices {
-  static const String _homeDirectory = "whatsfordinner";
-  static const String _imageDirectory = "recipe_images";
-
-  /// Saves an image to a relative file path.
+  /// Saves an image relative to the path of the application.
   /// Returns the file path of the saved image.
   Future<String?> saveImage(PlatformFile image) async {
     final Directory docsDir = await getApplicationDocumentsDirectory();
     final Directory imageDir = Directory(
-      path.join(docsDir.path, _homeDirectory, _imageDirectory),
+      path.join(docsDir.path, HOME_DIRECTORY, IMAGE_DIRECTORY),
     );
 
-    imageDir.create(recursive: true);
+    await imageDir.create(recursive: true);
+
     final fileName =
         '${DateTime.now().microsecondsSinceEpoch}${path.extension(image.name).toLowerCase()}';
 
     final destination = path.join(imageDir.path, fileName);
-
-    if (image.path != null) {
-      // Write to local storage
-      await File(image.path!).copy(destination);
-    } else {
-      throw ArgumentError('PlatformFile has no path');
-    }
-
-    return image.path; // TODO change the return to be relative to the apps directroy later on
+    await File(image.path!).copy(destination);
+    final relativePath = path.join(HOME_DIRECTORY, IMAGE_DIRECTORY, fileName);
+    return relativePath;
   }
 
   /// Returns the picked image.
