@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:whatsfordinner/data/constants/file_paths.dart';
 
 class ImageServices {
   /// Saves an image relative to the path of the application.
@@ -31,6 +32,19 @@ class ImageServices {
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png'],
     );
+
+    return image;
+  }
+
+  Future<void> deleteImage(String imagePath) async {
+    final file = await getImageFile(imagePath);
+
+    print("deleting: ${file.path}");
+
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
 
   Future<File> getImageFile(String relativePath) async {
     final docsDir = await getApplicationDocumentsDirectory();
