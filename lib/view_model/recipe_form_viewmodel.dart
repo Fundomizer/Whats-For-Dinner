@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
@@ -135,6 +137,12 @@ class RecipeFormViewmodel extends ChangeNotifier {
       notifyListeners();
     }
     return false;
+  }
+
+  Future<File?> getExistingImage() async {
+    if (existingImageUrl == null) return null;
+
+    return await _imageServices.getImageFile(existingImageUrl!);
   }
 
   void clearSelectedImage() {
