@@ -24,9 +24,9 @@ class LocalServices {
           .insert(
             RecipesCompanion.insert(
               name: name,
-              description: Value(description),
-              instruction: Value(instructions),
-              imageUrl: Value(imageUri),
+              description: Value.absentIfNull(description),
+              instruction: Value.absentIfNull(instructions),
+              imageUrl: Value.absentIfNull(imageUri),
             ),
           );
     } on DriftRemoteException catch (exception) {
@@ -76,7 +76,6 @@ class LocalServices {
 
   Future<int> deleteRecipe(int id) async {
     try {
-
       // TODO add deletion of images
       final rowsAffected = await (_appDatabase.delete(
         _appDatabase.recipes,
