@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/main.dart';
+import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 
 class CookbookViewmodel extends ChangeNotifier {
   String? errorMessage;
   bool isLoading;
   final LocalServices _services = getIt<LocalServices>();
+  final ImageServices _imageServices = getIt<ImageServices>();
 
   CookbookViewmodel({this.errorMessage, this.isLoading = false});
 
@@ -18,6 +22,15 @@ class CookbookViewmodel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Delete image related to recipe first
+      Recipe recipe = await _services.fetchRecipe(id);
+
+      if (recipe.imageUri != null) {
+        File file = await _imageServices.getImageFile(recipe.imageUri!);
+        _imageServices.deleteImage(file.path);
+      }
+
+      // Delete the recipe itself
       int rows = await _services.deleteRecipe(id);
 
       if (rows != 1) {
