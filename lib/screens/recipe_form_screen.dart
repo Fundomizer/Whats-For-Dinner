@@ -58,7 +58,9 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                     children: [
                       SizedBox.square(
                         dimension: 300,
-                        child: (_viewModel.recipeImage != null)
+                        child:
+                            (_viewModel.recipeImage != null ||
+                                _viewModel.existingImageUrl != null)
                             ? imagePreview()
                             : AppImagePicker(
                                 onPress: _viewModel.selectRecipeImage,
@@ -146,6 +148,8 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     final name = _controllers['name']!.text.trim();
     final description = _nullIfEmpty(_controllers['description']!.text);
     final instruction = _nullIfEmpty(_controllers['instruction']!.text);
+    final imagePath =
+        _viewModel.recipeImage?.path ?? _viewModel.existingImageUrl;
 
     final success = _isEditing
         ? await _viewModel.updateRecipe(
@@ -154,6 +158,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
               name: name,
               description: description,
               instruction: instruction,
+              imageUri: imagePath,
             ),
           )
         : await _viewModel.saveRecipe(
@@ -174,14 +179,14 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   }
 
   Widget imagePreview() {
+    final imagePath =
+        _viewModel.recipeImage?.path ?? _viewModel.existingImageUrl;
+
     return Column(
       children: [
         SizedBox.square(
           dimension: 200,
-          child: Image.file(
-            File(_viewModel.recipeImage!.path!),
-            fit: BoxFit.scaleDown,
-          ),
+          child: Image.file(File(imagePath!), fit: BoxFit.scaleDown),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

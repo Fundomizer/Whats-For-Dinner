@@ -76,6 +76,8 @@ class LocalServices {
 
   Future<int> deleteRecipe(int id) async {
     try {
+
+      // TODO add deletion of images
       final rowsAffected = await (_appDatabase.delete(
         _appDatabase.recipes,
       )..where((tbl) => tbl.id.equals(id))).go();

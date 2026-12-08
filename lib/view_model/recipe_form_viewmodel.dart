@@ -23,7 +23,6 @@ class RecipeFormViewmodel extends ChangeNotifier {
     this.errorMessage,
   });
 
-  // TODO make Result object be only used in the services
   Future<bool> saveRecipe({
     required String name,
     String? description,
@@ -86,6 +85,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
 
     try {
       existingRecipe = await _localServices.fetchRecipe(id);
+      existingImageUrl = existingRecipe?.imageUri;
       return true;
     } on RecipeDoesNotExist catch (_) {
       errorMessage = "Could not load the recipe. It does not exist.";
@@ -122,13 +122,8 @@ class RecipeFormViewmodel extends ChangeNotifier {
   }
 
   void clearSelectedImage() {
-    try {
-      recipeImage = null;
-    } on Exception catch (exception) {
-      // TODO change this to proper error handling later one
-      print("Exception thrown when clearing selected image: $exception");
-    } finally {
-      notifyListeners();
-    }
+    recipeImage = null;
+    existingImageUrl = null;
+    notifyListeners();
   }
 }
