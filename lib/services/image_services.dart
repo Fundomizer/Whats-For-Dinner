@@ -32,12 +32,8 @@ class ImageServices {
       allowedExtensions: ['jpg', 'jpeg', 'png'],
     );
 
+  Future<File> getImageFile(String relativePath) async {
     final docsDir = await getApplicationDocumentsDirectory();
-    final Directory imageDir = Directory(
-      path.join(docsDir.path, _homeDirectory, _imageDirectory),
-    );
-    print("App directory: ${imageDir.path}");
-
-    return image;
+    return File(path.join(docsDir.path, relativePath));
   }
 }
