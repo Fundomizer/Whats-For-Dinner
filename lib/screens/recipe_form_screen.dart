@@ -179,14 +179,31 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   }
 
   Widget imagePreview() {
-    final imagePath =
-        _viewModel.recipeImage?.path ?? _viewModel.existingImageUrl;
+    final selectedImage = _viewModel.recipeImage;
+    final existingImage = _viewModel.existingImageUrl;
 
     return Column(
       children: [
         SizedBox.square(
-          dimension: 200,
-          child: Image.file(File(imagePath!), fit: BoxFit.scaleDown),
+          dimension: 250,
+          child: selectedImage != null
+              ? Image.file(File(selectedImage.path!), fit: BoxFit.scaleDown)
+              : existingImage != null
+              ? FutureBuilder<File?>(
+                  future: _viewModel.getExistingImage(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const CircularProgressIndicator();
+                    }
+
+                    if (snapshot.hasError || snapshot.data == null) {
+                      return const Icon(Icons.image_not_supported);
+                    }
+
+                    return Image.file(snapshot.data!, fit: BoxFit.scaleDown);
+                  },
+                )
+              : const Icon(Icons.image_not_supported),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
