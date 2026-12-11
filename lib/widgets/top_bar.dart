@@ -7,11 +7,15 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   final double horizontalPadding;
   final double verticalPadding;
 
+  /// List of widgets that would be put at the right side of the topbar
+  final List<Widget>? trailing;
+
   const TopBar({
     super.key,
     required this.titleText,
     this.horizontalPadding = 20,
     this.verticalPadding = 20,
+    this.trailing,
   });
 
   @override
@@ -28,6 +32,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
         preferredSize: Size.fromHeight(1.0),
         child: Divider(height: 1, thickness: 1),
       ),
+      actions: trailing,
     );
   }
 
