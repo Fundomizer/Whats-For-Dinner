@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/main.dart';
+import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
 
@@ -10,10 +11,13 @@ class RecipeDetailsViewModel extends ChangeNotifier {
   Exception? error;
   String? errorMessage;
   bool isLoading;
-  final MealDBService _onlineService = getIt<MealDBService>();
-  final LocalServices _localServices = getIt<LocalServices>();
+
   Recipe? recipe;
   int recipeId;
+
+  final MealDBService _onlineService = getIt<MealDBService>();
+  final LocalServices _localServices = getIt<LocalServices>();
+  final ImageServices _imageServices = getIt<ImageServices>();
 
   RecipeDetailsViewModel({
     this.error,
@@ -69,6 +73,39 @@ class RecipeDetailsViewModel extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+    return false;
+  }
+
+  Future<bool> deleteRecipe(int id) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      // Delete image related to recipe first
+      Recipe recipe = await _localServices.fetchRecipe(id);
+
+      if (recipe.imageUri != null) {
+        File file = await _imageServices.getImageFile(recipe.imageUri!);
+        _imageServices.deleteImage(file.path);
+      }
+
+      // Delete the recipe itself
+      int rows = await _localServices.deleteRecipe(id);
+
+      if (rows != 1) {
+        errorMessage = "Could not delete recipe";
+        return false;
+      }
+
+      return true;
+    } on Exception catch (e) {
+      errorMessage = "Unhandled error: $e";
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+
     return false;
   }
 }

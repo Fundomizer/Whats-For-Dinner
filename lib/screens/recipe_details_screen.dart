@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/enums/menu_item_values.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
+import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/dialogs/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
@@ -39,7 +43,55 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: TopBar(titleText: "Recipe details"),
+      appBar: TopBar(
+        titleText: "Recipe details",
+        trailing: [
+          if (widget.source == RecipeSource.local)
+            PopupMenuButton(
+              itemBuilder: (context) {
+                return [
+                  PopupMenuItem(
+                    value: PopupItemValue.edit,
+                    child: ListTile(
+                      leading: Icon(Icons.edit),
+                      title: Text("Edit"),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: PopupItemValue.delete,
+                    child: ListTile(
+                      leading: Icon(Icons.delete),
+                      title: Text("Delete"),
+                    ),
+                  ),
+                ];
+              },
+              onSelected: (value) async {
+                switch (value) {
+                  case PopupItemValue.edit:
+                    context.push(
+                      "${Routes.cookbookScreen.path}/recipe/${_viewModel.recipe!.id}/edit",
+                    );
+
+                    break;
+                  case PopupItemValue.delete:
+                    final confirm = await showConfirmationDialog(
+                      context,
+                      title: "Delete recipe",
+                      message: "Are you sure you want to delete the recipe?",
+                    );
+
+                    if (confirm != null && confirm) {
+                      _viewModel.deleteRecipe(_viewModel.recipe!.id);
+                      context.pop();
+                    }
+
+                    break;
+                }
+              },
+            ),
+        ],
+      ),
       body: Column(
         spacing: 5.0,
         children: [
