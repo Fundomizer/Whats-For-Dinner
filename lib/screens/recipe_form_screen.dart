@@ -44,70 +44,79 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
-          return Column(
-            children: [
-              Form(
-                key: _formKey,
-                child: Padding(
-                  padding: EdgeInsetsGeometry.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  child: Column(
-                    spacing: 10,
-                    children: [
-                      SizedBox.square(
-                        dimension: 300,
-                        child:
-                            (_viewModel.recipeImage != null ||
-                                _viewModel.existingImageUrl != null)
-                            ? imagePreview()
-                            : AppImagePicker(
-                                onPress: _viewModel.selectRecipeImage,
-                                prompt: "Add Recipe picture",
-                              ),
-                      ),
-                      TextFormField(
-                        controller: _controllers['name'],
-                        decoration: InputDecoration(
-                          labelText: "Recipe name",
-                          border: OutlineInputBorder(),
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                Form(
+                  key: _formKey,
+                  child: Padding(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    child: Column(
+                      spacing: 10,
+                      children: [
+                        SizedBox.square(
+                          dimension: 300,
+                          child:
+                              (_viewModel.recipeImage != null ||
+                                  _viewModel.existingImageUrl != null)
+                              ? imagePreview()
+                              : AppImagePicker(
+                                  onPress: _viewModel.selectRecipeImage,
+                                  prompt: "Add Recipe picture",
+                                ),
                         ),
-                        validator: (value) {
-                          if (value == null ||
-                              value.isEmpty ||
-                              value.trim().isEmpty) {
-                            return "Please enter the recipe's name";
-                          }
+                        TextFormField(
+                          controller: _controllers['name'],
+                          decoration: InputDecoration(
+                            labelText: "Recipe name (Required)",
+                            border: OutlineInputBorder(),
+                            hintText: "Name your recipe",
+                          ),
+                          validator: (value) {
+                            if (value == null ||
+                                value.isEmpty ||
+                                value.trim().isEmpty) {
+                              return "Please enter the recipe's name";
+                            }
 
-                          return null;
-                        },
-                      ),
-                      TextFormField(
-                        decoration: InputDecoration(
-                          labelText: "Description",
-                          border: OutlineInputBorder(),
+                            return null;
+                          },
                         ),
-                        controller: _controllers['description'],
-                      ),
-                      TextFormField(
-                        decoration: InputDecoration(
-                          labelText: "Instruction",
-                          border: OutlineInputBorder(),
+                        TextFormField(
+                          decoration: InputDecoration(
+                            labelText: "Description (Optional)",
+                            border: OutlineInputBorder(),
+                            hintText: "Describe your recipe",
+                          ),
+                          controller: _controllers['description'],
+                          minLines: 5,
+                          maxLines: 10,
                         ),
-                        controller: _controllers['instruction'],
-                      ),
-                      ElevatedButton(
-                        onPressed: () => handleSubmit(),
-                        child: Text(
-                          (_isEditing) ? "Update recipe" : "Add recipe",
+                        TextFormField(
+                          decoration: InputDecoration(
+                            labelText: "Instruction (Optional)",
+                            border: OutlineInputBorder(),
+                            hintText: "Write the steps to cook your food",
+                          ),
+                          controller: _controllers['instruction'],
+                          minLines: 5,
+                          maxLines: 10,
                         ),
-                      ),
-                    ],
+                        ElevatedButton(
+                          onPressed: () => handleSubmit(),
+                          child: Text(
+                            (_isEditing) ? "Update recipe" : "Add recipe",
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
