@@ -27,7 +27,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
       floatingActionButton: FloatingActionButton(
         heroTag: "addRecipe",
         onPressed: () {
-          context.push("${Routes.cookbookScreen.path}/recipe/add");
+          context.push("/recipe/add");
         },
         child: Icon(Icons.add),
       ),
@@ -85,9 +85,9 @@ class _CooksookScreenState extends State<CookbookScreen> {
                   }
 
                   if (snapshot.hasError) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'Error loading recipes. Might be a problem with the Stream',
+                        "Error loading recipes. Might be a problem with the Stream: ${snapshot.error.toString()}",
                       ),
                     );
                   }
