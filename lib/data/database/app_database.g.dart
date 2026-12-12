@@ -1077,6 +1077,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       result: [TableUpdate('recipe_tags', kind: UpdateKind.delete)],
     ),
   ]);
+  @override
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
 typedef $$RecipesTableCreateCompanionBuilder = RecipesCompanion Function({
