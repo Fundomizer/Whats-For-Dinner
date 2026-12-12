@@ -6,11 +6,15 @@ import 'package:whatsfordinner/data/database/tables/recipes.dart';
 import 'package:whatsfordinner/data/database/tables/tags.dart';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:whatsfordinner/main.dart';
+import 'package:whatsfordinner/services/seeding_services.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [RecipeTags, Recipes, Tags])
+@DriftDatabase(tables: [Recipes, Tags, RecipeTags])
 class AppDatabase extends _$AppDatabase {
+  final SeedingServices _seedingService = getIt<SeedingServices>();
+
   AppDatabase() : super(driftDatabase(name: 'whatsfordinner'));
 
   /// For debugging purposes.
@@ -23,4 +27,17 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+
+      final builtInTags = await _seedingService.loadBuiltInTags();
+
+      await batch((batch) {
+        batch.insertAll(tags, builtInTags);
+      });
+    },
+  );
 }

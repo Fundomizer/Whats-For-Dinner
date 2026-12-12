@@ -1,11 +1,18 @@
 enum TagTypes {
-  countries,
-  ingredients,
-  mealtime,
-  cookingTime,
-  dishType,
-  spiceness,
-  occasion,
+  countries(label: "Country", key: "country"),
+  ingredients(label: "Ingredients", key: "ingredient"),
+  mealtime(label: "Meal Time", key: "meal_time"),
+  cookingTime(label: "Cooking Time", key: "cooking_time"),
+  dishType(label: "Dish Type", key: "dish_type"),
+  spiceness(label: "Spiciness", key: "spiciness"),
+  occasion(label: "Occasion", key: "occasion");
+
+  /// For display and will be used as the value when saved in the database
+  final String label;
+
+  /// Use for retreiving seeding tags from tags.json
+  final String key;
+  TagTypes({required this.label, required this.key});
 }
 
 enum TagSource {
@@ -49,6 +56,7 @@ enum RecipeCategories {
   }
 }
 
+// TODO remove this later on
 enum Country {
   // TODO might be a better idea to make this dynamic, like make the creation of country enum dynamic
   afghanistan('Afghan', 'Afghanistan'),
