@@ -27,7 +27,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
       floatingActionButton: FloatingActionButton(
         heroTag: "addRecipe",
         onPressed: () {
-          context.push("/recipe/add");
+          context.push("${Routes.cookbookScreen.path}recipe/add");
         },
         child: Icon(Icons.add),
       ),
@@ -99,7 +99,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SvgPicture.asset("lib/assets/icons/dog_empty.svg"),
-                        Text("Wow such empty"),
+                        Text("Wow such empty. Create some recipes"),
                       ],
                     );
                   }
@@ -109,7 +109,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                     onRecipeTap: (recipe) {
                       final int recipeId = recipe.id;
                       context.push(
-                        "${Routes.cookbookScreen.path}/recipe/$recipeId",
+                        "${Routes.cookbookScreen.path}recipe/$recipeId",
                         extra: RecipeSource.local,
                       );
                     },
@@ -137,7 +137,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                           switch (value) {
                             case PopupItemValue.edit:
                               context.push(
-                                "${Routes.cookbookScreen.path}/recipe/${recipe.id}/edit",
+                                "${Routes.cookbookScreen.path}recipe/${recipe.id}/edit",
                               );
                               break;
                             case PopupItemValue.delete:
