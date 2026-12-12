@@ -12,9 +12,23 @@ class CookbookViewmodel extends ChangeNotifier {
   final LocalServices _services = getIt<LocalServices>();
   final ImageServices _imageServices = getIt<ImageServices>();
 
+  String searchQuery = '';
+
   CookbookViewmodel({this.errorMessage, this.isLoading = false});
 
-  Stream<List<RecipePreview>> get recipes => _services.fetchRecipes();
+  Stream<List<RecipePreview>> get recipes {
+    final recipes = _services.fetchRecipes();
+
+    if (searchQuery.isEmpty) {
+      return recipes;
+    }
+
+    return recipes.map(
+      (list) => list
+          .where((recipe) => recipe.name.toLowerCase().contains(searchQuery))
+          .toList(),
+    );
+  }
 
   Future<bool> deleteRecipe(int id) async {
     isLoading = true;
@@ -48,4 +62,5 @@ class CookbookViewmodel extends ChangeNotifier {
 
     return false;
   }
+
 }

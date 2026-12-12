@@ -41,18 +41,22 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: SearchAnchor(
                     builder:
                         (BuildContext context, SearchController controller) {
+                          // TODO improve later on
                           return AppSearchbar(
                             controller: controller,
-                            trailing: <Widget>[
-                              IconButton(
-                                onPressed: () {
-                                  if (controller.text.isNotEmpty) {
-                                    controller.clear();
-                                    _viewModel.loadByCountry();
-                                  }
-                                },
-                                icon: Icon(Icons.close),
-                              ),
+                            trailing: [
+                              if (controller.text.isNotEmpty)
+                                IconButton(
+                                  onPressed: () {
+                                    if (controller.text.isNotEmpty) {
+                                      setState(() {
+                                        controller.clear();
+                                        _viewModel.loadByCountry();
+                                      });
+                                    }
+                                  },
+                                  icon: Icon(Icons.close),
+                                ),
                             ],
                             onSubmit: (value) {
                               value = value.trim();

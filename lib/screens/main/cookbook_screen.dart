@@ -43,7 +43,28 @@ class _CooksookScreenState extends State<CookbookScreen> {
                   ),
                   child: SearchAnchor(
                     builder: (context, controller) {
-                      return AppSearchbar(controller: controller);
+                      return AppSearchbar(
+                        controller: controller,
+                        onSubmit: (searchQuery) {
+                          setState(() {
+                            _viewModel.searchQuery = searchQuery;
+                          });
+                        },
+                        trailing: <Widget>[
+                          if (_viewModel.searchQuery.isNotEmpty)
+                            IconButton(
+                              onPressed: () {
+                                if (controller.text.isNotEmpty) {
+                                  setState(() {
+                                    _viewModel.searchQuery = '';
+                                    controller.clear();
+                                  });
+                                }
+                              },
+                              icon: Icon(Icons.close),
+                            ),
+                        ],
+                      );
                     },
                     suggestionsBuilder: (context, controller) => [],
                   ),
