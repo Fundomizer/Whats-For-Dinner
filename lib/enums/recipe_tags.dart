@@ -1,3 +1,21 @@
+enum TagTypes {
+  countries,
+  ingredients,
+  mealtime,
+  cookingTime,
+  dishType,
+  spiceness,
+  occasion,
+}
+
+enum TagSource {
+  /// Packaged with the system
+  builtin,
+
+  /// Made by users
+  custom,
+}
+
 /// Built in categories taken from [TheMealDB](https://www.themealdb.com/). Modify this to add in new categories
 enum RecipeCategories {
   beef('Beef'),
@@ -236,8 +254,8 @@ enum Country {
 
   /// Returns a Country enum based on the name of the country.
   /// e.g. "Japan", "America", "Turkey", "Philippines", etc.
+  // TODO this does not account for the "country" value being different from the area
   static Country? fromString(String? area) {
-    // TODO this does not account for the "country" value being different from the area
     if (area == null) return null;
 
     for (final country in Country.values) {

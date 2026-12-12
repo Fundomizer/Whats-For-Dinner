@@ -1,7 +1,25 @@
+import 'package:whatsfordinner/enums/recipe_tags.dart';
+
 class Tag {
   int id;
   String name;
-  String type;
+  TagTypes type;
 
   Tag({required this.id, required this.name, required this.type});
+
+  TagDto toDto() {
+    return TagDto(id: id, name: name, type: type);
+  }
+}
+
+class TagDto {
+  int? id;
+  String name;
+  TagTypes type;
+
+  TagDto({required this.id, required this.name, required this.type});
+
+  Tag toTag() {
+    return Tag(id: id!, name: name, type: type);
+  }
 }
