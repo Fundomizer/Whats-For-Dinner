@@ -2,22 +2,20 @@ import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/layout/adaptive_layout.dart';
-import 'package:whatsfordinner/screens/recipe_form_screen.dart';
 import 'package:whatsfordinner/screens/main/cookbook_screen.dart';
-import 'package:whatsfordinner/screens/recipe_details_screen.dart';
 import 'package:whatsfordinner/screens/main/explore_screen.dart';
-import 'package:whatsfordinner/screens/main/home_screen.dart';
 import 'package:whatsfordinner/screens/main/roulette_screen.dart';
 import 'package:whatsfordinner/screens/main/settings_screen.dart';
+import 'package:whatsfordinner/screens/recipe_details_screen.dart';
+import 'package:whatsfordinner/screens/recipe_form_screen.dart';
 
 /// Collection of constant strings containing route names
 enum Routes {
   // NOTE: Use this for top level navigation paths only
-  homeScreen(path: '/'),
   exploreScreen(path: '/explore_screen'),
   rouletteScreen(path: '/roulette_screen'),
   settingsScreen(path: '/settings_screen'),
-  cookbookScreen(path: '/cookbook_screen');
+  cookbookScreen(path: '/');
 
   final String path;
 
@@ -38,23 +36,13 @@ enum Routes {
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: Routes.homeScreen.path,
+    initialLocation: Routes.cookbookScreen.path,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AdaptiveLayout(navigationShell: navigationShell);
         },
         branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.homeScreen.path,
-                builder: (context, state) {
-                  return HomeScreen();
-                },
-              ),
-            ],
-          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
