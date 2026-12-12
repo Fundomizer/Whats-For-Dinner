@@ -5,11 +5,13 @@ import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
+import 'package:whatsfordinner/services/seeding_services.dart';
 
 GetIt getIt = GetIt.instance;
 
 /// Register whatever service that needs to be accessed from anywhere here
 void setupLocator() {
+  getIt.registerSingleton<SeedingServices>(SeedingServices());
   getIt.registerSingleton<AppDatabase>(AppDatabase());
   getIt.registerSingleton<LocalServices>(LocalServices());
   getIt.registerSingleton<MealDBService>(MealDBService());
