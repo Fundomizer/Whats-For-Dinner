@@ -33,3 +33,4 @@ flutter:
     - lib/assets/
     - lib/assets/images/
     - lib/assets/icons/
+    - lib/assets/data/
