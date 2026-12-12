@@ -68,6 +68,29 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dateAddedMeta = const VerificationMeta(
+    'dateAdded',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateAdded = GeneratedColumn<DateTime>(
+    'date_added',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDate,
+  );
+  static const VerificationMeta _dateModifiedMeta = const VerificationMeta(
+    'dateModified',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateModified = GeneratedColumn<DateTime>(
+    'date_modified',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -75,6 +98,8 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
     description,
     instruction,
     imageUrl,
+    dateAdded,
+    dateModified,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -123,6 +148,21 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
         imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
       );
     }
+    if (data.containsKey('date_added')) {
+      context.handle(
+        _dateAddedMeta,
+        dateAdded.isAcceptableOrUnknown(data['date_added']!, _dateAddedMeta),
+      );
+    }
+    if (data.containsKey('date_modified')) {
+      context.handle(
+        _dateModifiedMeta,
+        dateModified.isAcceptableOrUnknown(
+          data['date_modified']!,
+          _dateModifiedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -152,6 +192,14 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
         DriftSqlType.string,
         data['${effectivePrefix}image_url'],
       ),
+      dateAdded: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_added'],
+      )!,
+      dateModified: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_modified'],
+      ),
     );
   }
 
@@ -167,12 +215,16 @@ class Recipe extends DataClass implements Insertable<Recipe> {
   final String? description;
   final String? instruction;
   final String? imageUrl;
+  final DateTime dateAdded;
+  final DateTime? dateModified;
   const Recipe({
     required this.id,
     required this.name,
     this.description,
     this.instruction,
     this.imageUrl,
+    required this.dateAdded,
+    this.dateModified,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -187,6 +239,10 @@ class Recipe extends DataClass implements Insertable<Recipe> {
     }
     if (!nullToAbsent || imageUrl != null) {
       map['image_url'] = Variable<String>(imageUrl);
+    }
+    map['date_added'] = Variable<DateTime>(dateAdded);
+    if (!nullToAbsent || dateModified != null) {
+      map['date_modified'] = Variable<DateTime>(dateModified);
     }
     return map;
   }
@@ -204,6 +260,10 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       imageUrl: imageUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(imageUrl),
+      dateAdded: Value(dateAdded),
+      dateModified: dateModified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateModified),
     );
   }
 
@@ -218,6 +278,8 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       description: serializer.fromJson<String?>(json['description']),
       instruction: serializer.fromJson<String?>(json['instruction']),
       imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      dateAdded: serializer.fromJson<DateTime>(json['dateAdded']),
+      dateModified: serializer.fromJson<DateTime?>(json['dateModified']),
     );
   }
   @override
@@ -229,6 +291,8 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       'description': serializer.toJson<String?>(description),
       'instruction': serializer.toJson<String?>(instruction),
       'imageUrl': serializer.toJson<String?>(imageUrl),
+      'dateAdded': serializer.toJson<DateTime>(dateAdded),
+      'dateModified': serializer.toJson<DateTime?>(dateModified),
     };
   }
 
@@ -238,12 +302,16 @@ class Recipe extends DataClass implements Insertable<Recipe> {
     Value<String?> description = const Value.absent(),
     Value<String?> instruction = const Value.absent(),
     Value<String?> imageUrl = const Value.absent(),
+    DateTime? dateAdded,
+    Value<DateTime?> dateModified = const Value.absent(),
   }) => Recipe(
     id: id ?? this.id,
     name: name ?? this.name,
     description: description.present ? description.value : this.description,
     instruction: instruction.present ? instruction.value : this.instruction,
     imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    dateAdded: dateAdded ?? this.dateAdded,
+    dateModified: dateModified.present ? dateModified.value : this.dateModified,
   );
   Recipe copyWithCompanion(RecipesCompanion data) {
     return Recipe(
@@ -256,6 +324,10 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           ? data.instruction.value
           : this.instruction,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      dateAdded: data.dateAdded.present ? data.dateAdded.value : this.dateAdded,
+      dateModified: data.dateModified.present
+          ? data.dateModified.value
+          : this.dateModified,
     );
   }
 
@@ -266,13 +338,23 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('instruction: $instruction, ')
-          ..write('imageUrl: $imageUrl')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('dateAdded: $dateAdded, ')
+          ..write('dateModified: $dateModified')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, description, instruction, imageUrl);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    description,
+    instruction,
+    imageUrl,
+    dateAdded,
+    dateModified,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -281,7 +363,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           other.name == this.name &&
           other.description == this.description &&
           other.instruction == this.instruction &&
-          other.imageUrl == this.imageUrl);
+          other.imageUrl == this.imageUrl &&
+          other.dateAdded == this.dateAdded &&
+          other.dateModified == this.dateModified);
 }
 
 class RecipesCompanion extends UpdateCompanion<Recipe> {
@@ -290,12 +374,16 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
   final Value<String?> description;
   final Value<String?> instruction;
   final Value<String?> imageUrl;
+  final Value<DateTime> dateAdded;
+  final Value<DateTime?> dateModified;
   const RecipesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.description = const Value.absent(),
     this.instruction = const Value.absent(),
     this.imageUrl = const Value.absent(),
+    this.dateAdded = const Value.absent(),
+    this.dateModified = const Value.absent(),
   });
   RecipesCompanion.insert({
     this.id = const Value.absent(),
@@ -303,6 +391,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     this.description = const Value.absent(),
     this.instruction = const Value.absent(),
     this.imageUrl = const Value.absent(),
+    this.dateAdded = const Value.absent(),
+    this.dateModified = const Value.absent(),
   }) : name = Value(name);
   static Insertable<Recipe> custom({
     Expression<int>? id,
@@ -310,6 +400,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     Expression<String>? description,
     Expression<String>? instruction,
     Expression<String>? imageUrl,
+    Expression<DateTime>? dateAdded,
+    Expression<DateTime>? dateModified,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -317,6 +409,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       if (description != null) 'description': description,
       if (instruction != null) 'instruction': instruction,
       if (imageUrl != null) 'image_url': imageUrl,
+      if (dateAdded != null) 'date_added': dateAdded,
+      if (dateModified != null) 'date_modified': dateModified,
     });
   }
 
@@ -326,6 +420,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     Value<String?>? description,
     Value<String?>? instruction,
     Value<String?>? imageUrl,
+    Value<DateTime>? dateAdded,
+    Value<DateTime?>? dateModified,
   }) {
     return RecipesCompanion(
       id: id ?? this.id,
@@ -333,6 +429,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       description: description ?? this.description,
       instruction: instruction ?? this.instruction,
       imageUrl: imageUrl ?? this.imageUrl,
+      dateAdded: dateAdded ?? this.dateAdded,
+      dateModified: dateModified ?? this.dateModified,
     );
   }
 
@@ -354,6 +452,12 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     if (imageUrl.present) {
       map['image_url'] = Variable<String>(imageUrl.value);
     }
+    if (dateAdded.present) {
+      map['date_added'] = Variable<DateTime>(dateAdded.value);
+    }
+    if (dateModified.present) {
+      map['date_modified'] = Variable<DateTime>(dateModified.value);
+    }
     return map;
   }
 
@@ -364,7 +468,9 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('instruction: $instruction, ')
-          ..write('imageUrl: $imageUrl')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('dateAdded: $dateAdded, ')
+          ..write('dateModified: $dateModified')
           ..write(')'))
         .toString();
   }
@@ -398,8 +504,48 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _tagTypeMeta = const VerificationMeta(
+    'tagType',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name];
+  late final GeneratedColumn<String> tagType = GeneratedColumn<String>(
+    'tag_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tagSourceMeta = const VerificationMeta(
+    'tagSource',
+  );
+  @override
+  late final GeneratedColumn<String> tagSource = GeneratedColumn<String>(
+    'tag_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateAddedMeta = const VerificationMeta(
+    'dateAdded',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateAdded = GeneratedColumn<DateTime>(
+    'date_added',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDate,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    tagType,
+    tagSource,
+    dateAdded,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -423,6 +569,28 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('tag_type')) {
+      context.handle(
+        _tagTypeMeta,
+        tagType.isAcceptableOrUnknown(data['tag_type']!, _tagTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagTypeMeta);
+    }
+    if (data.containsKey('tag_source')) {
+      context.handle(
+        _tagSourceMeta,
+        tagSource.isAcceptableOrUnknown(data['tag_source']!, _tagSourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagSourceMeta);
+    }
+    if (data.containsKey('date_added')) {
+      context.handle(
+        _dateAddedMeta,
+        dateAdded.isAcceptableOrUnknown(data['date_added']!, _dateAddedMeta),
+      );
+    }
     return context;
   }
 
@@ -440,6 +608,18 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      tagType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_type'],
+      )!,
+      tagSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_source'],
+      )!,
+      dateAdded: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_added'],
+      )!,
     );
   }
 
@@ -452,17 +632,35 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
 class Tag extends DataClass implements Insertable<Tag> {
   final int id;
   final String name;
-  const Tag({required this.id, required this.name});
+  final String tagType;
+  final String tagSource;
+  final DateTime dateAdded;
+  const Tag({
+    required this.id,
+    required this.name,
+    required this.tagType,
+    required this.tagSource,
+    required this.dateAdded,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    map['tag_type'] = Variable<String>(tagType);
+    map['tag_source'] = Variable<String>(tagSource);
+    map['date_added'] = Variable<DateTime>(dateAdded);
     return map;
   }
 
   TagsCompanion toCompanion(bool nullToAbsent) {
-    return TagsCompanion(id: Value(id), name: Value(name));
+    return TagsCompanion(
+      id: Value(id),
+      name: Value(name),
+      tagType: Value(tagType),
+      tagSource: Value(tagSource),
+      dateAdded: Value(dateAdded),
+    );
   }
 
   factory Tag.fromJson(
@@ -473,6 +671,9 @@ class Tag extends DataClass implements Insertable<Tag> {
     return Tag(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      tagType: serializer.fromJson<String>(json['tagType']),
+      tagSource: serializer.fromJson<String>(json['tagSource']),
+      dateAdded: serializer.fromJson<DateTime>(json['dateAdded']),
     );
   }
   @override
@@ -481,15 +682,32 @@ class Tag extends DataClass implements Insertable<Tag> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'tagType': serializer.toJson<String>(tagType),
+      'tagSource': serializer.toJson<String>(tagSource),
+      'dateAdded': serializer.toJson<DateTime>(dateAdded),
     };
   }
 
-  Tag copyWith({int? id, String? name}) =>
-      Tag(id: id ?? this.id, name: name ?? this.name);
+  Tag copyWith({
+    int? id,
+    String? name,
+    String? tagType,
+    String? tagSource,
+    DateTime? dateAdded,
+  }) => Tag(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    tagType: tagType ?? this.tagType,
+    tagSource: tagSource ?? this.tagSource,
+    dateAdded: dateAdded ?? this.dateAdded,
+  );
   Tag copyWithCompanion(TagsCompanion data) {
     return Tag(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      tagType: data.tagType.present ? data.tagType.value : this.tagType,
+      tagSource: data.tagSource.present ? data.tagSource.value : this.tagSource,
+      dateAdded: data.dateAdded.present ? data.dateAdded.value : this.dateAdded,
     );
   }
 
@@ -497,40 +715,79 @@ class Tag extends DataClass implements Insertable<Tag> {
   String toString() {
     return (StringBuffer('Tag(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('tagType: $tagType, ')
+          ..write('tagSource: $tagSource, ')
+          ..write('dateAdded: $dateAdded')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, tagType, tagSource, dateAdded);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Tag && other.id == this.id && other.name == this.name);
+      (other is Tag &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.tagType == this.tagType &&
+          other.tagSource == this.tagSource &&
+          other.dateAdded == this.dateAdded);
 }
 
 class TagsCompanion extends UpdateCompanion<Tag> {
   final Value<int> id;
   final Value<String> name;
+  final Value<String> tagType;
+  final Value<String> tagSource;
+  final Value<DateTime> dateAdded;
   const TagsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.tagType = const Value.absent(),
+    this.tagSource = const Value.absent(),
+    this.dateAdded = const Value.absent(),
   });
-  TagsCompanion.insert({this.id = const Value.absent(), required String name})
-    : name = Value(name);
+  TagsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String tagType,
+    required String tagSource,
+    this.dateAdded = const Value.absent(),
+  }) : name = Value(name),
+       tagType = Value(tagType),
+       tagSource = Value(tagSource);
   static Insertable<Tag> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<String>? tagType,
+    Expression<String>? tagSource,
+    Expression<DateTime>? dateAdded,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (tagType != null) 'tag_type': tagType,
+      if (tagSource != null) 'tag_source': tagSource,
+      if (dateAdded != null) 'date_added': dateAdded,
     });
   }
 
-  TagsCompanion copyWith({Value<int>? id, Value<String>? name}) {
-    return TagsCompanion(id: id ?? this.id, name: name ?? this.name);
+  TagsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? tagType,
+    Value<String>? tagSource,
+    Value<DateTime>? dateAdded,
+  }) {
+    return TagsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      tagType: tagType ?? this.tagType,
+      tagSource: tagSource ?? this.tagSource,
+      dateAdded: dateAdded ?? this.dateAdded,
+    );
   }
 
   @override
@@ -542,6 +799,15 @@ class TagsCompanion extends UpdateCompanion<Tag> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (tagType.present) {
+      map['tag_type'] = Variable<String>(tagType.value);
+    }
+    if (tagSource.present) {
+      map['tag_source'] = Variable<String>(tagSource.value);
+    }
+    if (dateAdded.present) {
+      map['date_added'] = Variable<DateTime>(dateAdded.value);
+    }
     return map;
   }
 
@@ -549,7 +815,10 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   String toString() {
     return (StringBuffer('TagsCompanion(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('tagType: $tagType, ')
+          ..write('tagSource: $tagSource, ')
+          ..write('dateAdded: $dateAdded')
           ..write(')'))
         .toString();
   }
@@ -773,200 +1042,12 @@ class RecipeTagsCompanion extends UpdateCompanion<RecipeTag> {
   }
 }
 
-class $TagTypesTable extends TagTypes with TableInfo<$TagTypesTable, TagType> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $TagTypesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [id, name];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'tag_types';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<TagType> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  TagType map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return TagType(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-    );
-  }
-
-  @override
-  $TagTypesTable createAlias(String alias) {
-    return $TagTypesTable(attachedDatabase, alias);
-  }
-}
-
-class TagType extends DataClass implements Insertable<TagType> {
-  final int id;
-  final String name;
-  const TagType({required this.id, required this.name});
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['name'] = Variable<String>(name);
-    return map;
-  }
-
-  TagTypesCompanion toCompanion(bool nullToAbsent) {
-    return TagTypesCompanion(id: Value(id), name: Value(name));
-  }
-
-  factory TagType.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return TagType(
-      id: serializer.fromJson<int>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'name': serializer.toJson<String>(name),
-    };
-  }
-
-  TagType copyWith({int? id, String? name}) =>
-      TagType(id: id ?? this.id, name: name ?? this.name);
-  TagType copyWithCompanion(TagTypesCompanion data) {
-    return TagType(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('TagType(')
-          ..write('id: $id, ')
-          ..write('name: $name')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(id, name);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is TagType && other.id == this.id && other.name == this.name);
-}
-
-class TagTypesCompanion extends UpdateCompanion<TagType> {
-  final Value<int> id;
-  final Value<String> name;
-  const TagTypesCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-  });
-  TagTypesCompanion.insert({
-    this.id = const Value.absent(),
-    required String name,
-  }) : name = Value(name);
-  static Insertable<TagType> custom({
-    Expression<int>? id,
-    Expression<String>? name,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-    });
-  }
-
-  TagTypesCompanion copyWith({Value<int>? id, Value<String>? name}) {
-    return TagTypesCompanion(id: id ?? this.id, name: name ?? this.name);
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('TagTypesCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name')
-          ..write(')'))
-        .toString();
-  }
-}
-
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $RecipesTable recipes = $RecipesTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $RecipeTagsTable recipeTags = $RecipeTagsTable(this);
-  late final $TagTypesTable tagTypes = $TagTypesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -975,7 +1056,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recipes,
     tags,
     recipeTags,
-    tagTypes,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1002,6 +1082,8 @@ typedef $$RecipesTableCreateCompanionBuilder = RecipesCompanion Function({
   Value<String?> description,
   Value<String?> instruction,
   Value<String?> imageUrl,
+  Value<DateTime> dateAdded,
+  Value<DateTime?> dateModified,
 });
 typedef $$RecipesTableUpdateCompanionBuilder = RecipesCompanion Function({
   Value<int> id,
@@ -1009,6 +1091,8 @@ typedef $$RecipesTableUpdateCompanionBuilder = RecipesCompanion Function({
   Value<String?> description,
   Value<String?> instruction,
   Value<String?> imageUrl,
+  Value<DateTime> dateAdded,
+  Value<DateTime?> dateModified,
 });
 
 final class $$RecipesTableReferences
@@ -1065,6 +1149,16 @@ class $$RecipesTableFilterComposer
 
   ColumnFilters<String> get imageUrl => $composableBuilder(
     column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateAdded => $composableBuilder(
+    column: $table.dateAdded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateModified => $composableBuilder(
+    column: $table.dateModified,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1127,6 +1221,16 @@ class $$RecipesTableOrderingComposer
     column: $table.imageUrl,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get dateAdded => $composableBuilder(
+    column: $table.dateAdded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateModified => $composableBuilder(
+    column: $table.dateModified,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecipesTableAnnotationComposer
@@ -1156,6 +1260,14 @@ class $$RecipesTableAnnotationComposer
 
   GeneratedColumn<String> get imageUrl =>
       $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dateAdded =>
+      $composableBuilder(column: $table.dateAdded, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dateModified => $composableBuilder(
+    column: $table.dateModified,
+    builder: (column) => column,
+  );
 
   Expression<T> recipeTagsRefs<T extends Object>(
     Expression<T> Function($$RecipeTagsTableAnnotationComposer a) f,
@@ -1216,12 +1328,16 @@ class $$RecipesTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<String?> instruction = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
+                Value<DateTime> dateAdded = const Value.absent(),
+                Value<DateTime?> dateModified = const Value.absent(),
               }) => RecipesCompanion(
                 id: id,
                 name: name,
                 description: description,
                 instruction: instruction,
                 imageUrl: imageUrl,
+                dateAdded: dateAdded,
+                dateModified: dateModified,
               ),
           createCompanionCallback:
               ({
@@ -1230,12 +1346,16 @@ class $$RecipesTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<String?> instruction = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
+                Value<DateTime> dateAdded = const Value.absent(),
+                Value<DateTime?> dateModified = const Value.absent(),
               }) => RecipesCompanion.insert(
                 id: id,
                 name: name,
                 description: description,
                 instruction: instruction,
                 imageUrl: imageUrl,
+                dateAdded: dateAdded,
+                dateModified: dateModified,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -1296,10 +1416,16 @@ typedef $$RecipesTableProcessedTableManager =
 typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
   Value<int> id,
   required String name,
+  required String tagType,
+  required String tagSource,
+  Value<DateTime> dateAdded,
 });
 typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
   Value<int> id,
   Value<String> name,
+  Value<String> tagType,
+  Value<String> tagSource,
+  Value<DateTime> dateAdded,
 });
 
 final class $$TagsTableReferences
@@ -1340,6 +1466,21 @@ class $$TagsTableFilterComposer extends Composer<_$AppDatabase, $TagsTable> {
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagType => $composableBuilder(
+    column: $table.tagType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagSource => $composableBuilder(
+    column: $table.tagSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateAdded => $composableBuilder(
+    column: $table.dateAdded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1386,6 +1527,21 @@ class $$TagsTableOrderingComposer extends Composer<_$AppDatabase, $TagsTable> {
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tagType => $composableBuilder(
+    column: $table.tagType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagSource => $composableBuilder(
+    column: $table.tagSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateAdded => $composableBuilder(
+    column: $table.dateAdded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TagsTableAnnotationComposer
@@ -1402,6 +1558,15 @@ class $$TagsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get tagType =>
+      $composableBuilder(column: $table.tagType, builder: (column) => column);
+
+  GeneratedColumn<String> get tagSource =>
+      $composableBuilder(column: $table.tagSource, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dateAdded =>
+      $composableBuilder(column: $table.dateAdded, builder: (column) => column);
 
   Expression<T> recipeTagsRefs<T extends Object>(
     Expression<T> Function($$RecipeTagsTableAnnotationComposer a) f,
@@ -1455,14 +1620,34 @@ class $$TagsTableTableManager
               $$TagsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$TagsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-          }) => TagsCompanion(id: id, name: name),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String name,
-          }) => TagsCompanion.insert(id: id, name: name),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> tagType = const Value.absent(),
+                Value<String> tagSource = const Value.absent(),
+                Value<DateTime> dateAdded = const Value.absent(),
+              }) => TagsCompanion(
+                id: id,
+                name: name,
+                tagType: tagType,
+                tagSource: tagSource,
+                dateAdded: dateAdded,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String tagType,
+                required String tagSource,
+                Value<DateTime> dateAdded = const Value.absent(),
+              }) => TagsCompanion.insert(
+                id: id,
+                name: name,
+                tagType: tagType,
+                tagSource: tagSource,
+                dateAdded: dateAdded,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
@@ -1856,136 +2041,6 @@ typedef $$RecipeTagsTableProcessedTableManager =
       RecipeTag,
       PrefetchHooks Function({bool recipeId, bool tagId})
     >;
-typedef $$TagTypesTableCreateCompanionBuilder = TagTypesCompanion Function({
-  Value<int> id,
-  required String name,
-});
-typedef $$TagTypesTableUpdateCompanionBuilder = TagTypesCompanion Function({
-  Value<int> id,
-  Value<String> name,
-});
-
-class $$TagTypesTableFilterComposer
-    extends Composer<_$AppDatabase, $TagTypesTable> {
-  $$TagTypesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$TagTypesTableOrderingComposer
-    extends Composer<_$AppDatabase, $TagTypesTable> {
-  $$TagTypesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$TagTypesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $TagTypesTable> {
-  $$TagTypesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-}
-
-class $$TagTypesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $TagTypesTable,
-          TagType,
-          $$TagTypesTableFilterComposer,
-          $$TagTypesTableOrderingComposer,
-          $$TagTypesTableAnnotationComposer,
-          $$TagTypesTableCreateCompanionBuilder,
-          $$TagTypesTableUpdateCompanionBuilder,
-          (TagType, BaseReferences<_$AppDatabase, $TagTypesTable, TagType>),
-          TagType,
-          PrefetchHooks Function()
-        > {
-  $$TagTypesTableTableManager(_$AppDatabase db, $TagTypesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$TagTypesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$TagTypesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$TagTypesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-          }) => TagTypesCompanion(id: id, name: name),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String name,
-          }) => TagTypesCompanion.insert(id: id, name: name),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$TagTypesTable, TagType>(table),
-                  BaseReferences<_$AppDatabase, $TagTypesTable, TagType>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$TagTypesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $TagTypesTable,
-      TagType,
-      $$TagTypesTableFilterComposer,
-      $$TagTypesTableOrderingComposer,
-      $$TagTypesTableAnnotationComposer,
-      $$TagTypesTableCreateCompanionBuilder,
-      $$TagTypesTableUpdateCompanionBuilder,
-      (TagType, BaseReferences<_$AppDatabase, $TagTypesTable, TagType>),
-      TagType,
-      PrefetchHooks Function()
-    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1995,6 +2050,4 @@ class $AppDatabaseManager {
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$RecipeTagsTableTableManager get recipeTags =>
       $$RecipeTagsTableTableManager(_db, _db.recipeTags);
-  $$TagTypesTableTableManager get tagTypes =>
-      $$TagTypesTableTableManager(_db, _db.tagTypes);
 }
