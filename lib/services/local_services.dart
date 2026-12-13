@@ -1,13 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';
-import 'package:whatsfordinner/data/database/app_database.dart';
-import 'package:whatsfordinner/data/models/recipe.dart' as models;
+import 'package:whatsfordinner/data/database/app_database.dart' as db;
+import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/exceptions/db_exceptions.dart';
 import 'package:whatsfordinner/main.dart';
 
 class LocalServices {
-  final AppDatabase _appDatabase = getIt<AppDatabase>();
+  final db.AppDatabase _appDatabase = getIt<db.AppDatabase>();
 
   LocalServices();
 
@@ -22,7 +23,7 @@ class LocalServices {
       return await _appDatabase
           .into(_appDatabase.recipes)
           .insert(
-            RecipesCompanion.insert(
+            db.RecipesCompanion.insert(
               name: name,
               description: Value.absentIfNull(description),
               instruction: Value.absentIfNull(instructions),
@@ -40,10 +41,10 @@ class LocalServices {
     }
   }
 
-  Stream<List<models.RecipePreview>> fetchRecipes() {
+  Stream<List<RecipePreview>> fetchRecipes() {
     return _appDatabase.select(_appDatabase.recipes).watch().map((recipes) {
       return recipes.map((recipe) {
-        return models.RecipePreview(
+        return RecipePreview(
           id: recipe.id,
           name: recipe.name,
           imageUri: recipe.imageUrl,
@@ -52,9 +53,9 @@ class LocalServices {
     });
   }
 
-  Future<models.Recipe> fetchRecipe(int id) async {
+  Future<Recipe> fetchRecipe(int id) async {
     try {
-      Recipe? recipe = await (_appDatabase.select(
+      db.Recipe? recipe = await (_appDatabase.select(
         _appDatabase.recipes,
       )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
 
@@ -62,7 +63,7 @@ class LocalServices {
         throw RecipeDoesNotExist(id);
       }
 
-      return models.Recipe(
+      return Recipe(
         id: recipe.id,
         name: recipe.name,
         description: recipe.description,
@@ -87,17 +88,17 @@ class LocalServices {
 
       return rowsAffected;
     } on Exception catch (e) {
-      return throw Exception("Unexpected exception: $e");
+      return throw Exception(e.toString());
     }
   }
 
-  Future<int> updateRecipe(models.Recipe updatedRecipe) async {
+  Future<int> updateRecipe(Recipe updatedRecipe) async {
     try {
       int rowsAffected =
           await (_appDatabase.update(
             _appDatabase.recipes,
           )..where((table) => table.id.equals(updatedRecipe.id))).write(
-            RecipesCompanion(
+            db.RecipesCompanion(
               name: Value(updatedRecipe.name),
               description: Value.absentIfNull(updatedRecipe.description),
               instruction: Value.absentIfNull(updatedRecipe.instruction),
