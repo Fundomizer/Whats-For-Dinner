@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:whatsfordinner/data/database/app_database.dart' as db;
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/data/models/tag.dart';
+import 'package:whatsfordinner/enums/recipe_tags.dart';
 import 'package:whatsfordinner/exceptions/db_exceptions.dart';
 import 'package:whatsfordinner/main.dart';
 
@@ -114,5 +115,17 @@ class LocalServices {
     } on Exception catch (e) {
       throw Exception("Unexpected exception: $e");
     }
+  }
+
+  Stream<List<Tag>> fetchTags() {
+    return _appDatabase.select(_appDatabase.tags).watch().map((tags) {
+      return tags.map((tag) {
+        return Tag(
+          id: tag.id,
+          name: tag.name,
+          type: TagTypes.fromString(tag.tagType)!,
+        );
+      }).toList();
+    });
   }
 }

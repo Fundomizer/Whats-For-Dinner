@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/exceptions/db_exceptions.dart';
 import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/image_services.dart';
@@ -25,6 +26,8 @@ class RecipeFormViewmodel extends ChangeNotifier {
     this.existingRecipe,
     this.errorMessage,
   });
+
+  Stream<List<Tag>> get availableTags => _localServices.fetchTags();
 
   Future<bool> saveRecipe({
     required String name,
@@ -115,7 +118,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
       }
 
       await _localServices.updateRecipe(recipe.toRecipe());
-      
+
       if (originalImageUrl != null && originalImageUrl != recipe.imageUri) {
         await _imageServices.deleteImage(originalImageUrl!);
       }
