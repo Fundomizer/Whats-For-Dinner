@@ -10,6 +10,9 @@ class Tag {
   TagDto toDto() {
     return TagDto(id: id, name: name, type: type);
   }
+
+  @override
+  String toString() => "Tag(id: $id, name: $name, type: $type)";
 }
 
 class TagDto {
@@ -22,4 +25,7 @@ class TagDto {
   Tag toTag() {
     return Tag(id: id!, name: name, type: type);
   }
+
+  @override
+  String toString() => "Tag(id: $id, name: $name, type: $type)";
 }

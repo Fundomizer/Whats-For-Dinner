@@ -53,6 +53,10 @@ class Recipe {
       'categories': categories,
     };
   }
+
+  @override
+  String toString() =>
+      "Recipe(id: $id, name: $name, description: $description, instruction: $instruction, imageUri: $imageUri, area: $area, categories: $categories)";
 }
 
 /// Data transfer object version of `Recipe`
@@ -87,6 +91,10 @@ class RecipeDto {
       imageUri: imageUri ?? "",
     );
   }
+
+  @override
+  String toString() =>
+      "RecipeDto(id: $id, name: $name, description: $description, instruction: $instruction, imageUri: $imageUri, area: $area, categories: $categories)";
 }
 
 /// Lightweight copy of the Recipe object.
@@ -106,4 +114,8 @@ class RecipePreview {
       imageUri: json["strMealThumb"],
     );
   }
+
+  @override
+  String toString() =>
+      "RecipePreview(id: $id, name: $name, imageUri: $imageUri)";
 }
