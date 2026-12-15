@@ -182,6 +182,38 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         onPressed: () => handleSubmit(),
         child: Text((_isEditing) ? "Update recipe" : "Add recipe"),
       ),
+
+      StreamBuilder(
+        stream: _viewModel.availableTags,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return SizedBox.fromSize(
+              size: Size(50, 50),
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                // TODO add proper error handling
+                "Error loading tags. Might be a problem with the Stream: ${snapshot.error.toString()}",
+              ),
+            );
+          }
+
+          final tags = snapshot.data;
+          TagsSelectorModal modal = TagsSelectorModal(
+            availableTags: tags!,
+            onApply: () {},
+          );
+
+          return FilledButton(
+            onPressed: () => TagsSelectorModal.show(context, modal),
+            child: Text("Show modal"),
+          );
+        },
+      ),
     ];
   }
 
