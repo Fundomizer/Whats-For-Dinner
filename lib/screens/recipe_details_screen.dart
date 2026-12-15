@@ -5,7 +5,7 @@ import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
-import 'package:whatsfordinner/widgets/dialogs/confirmation_dialog.dart';
+import 'package:whatsfordinner/widgets/modals/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {

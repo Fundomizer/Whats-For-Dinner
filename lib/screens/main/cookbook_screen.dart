@@ -5,7 +5,7 @@ import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
-import 'package:whatsfordinner/widgets/dialogs/confirmation_dialog.dart';
+import 'package:whatsfordinner/widgets/modals/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/recipe_list.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
