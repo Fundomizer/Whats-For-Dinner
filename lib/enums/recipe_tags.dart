@@ -15,6 +15,20 @@ enum TagTypes {
   /// Use for retreiving seeding tags from tags.json.
   final String key;
   TagTypes({required this.name, required this.key});
+
+  /// Returns a tag type based on the type's 'name'.
+  static TagTypes? fromString(String name) {
+    if (name.trim().isEmpty) {
+      return null;
+    }
+
+    for (final type in TagTypes.values) {
+      if (type.name.toLowerCase() == name.toLowerCase()) {
+        return type;
+      }
+    }
+    return null;
+  }
 }
 
 enum TagSource {
