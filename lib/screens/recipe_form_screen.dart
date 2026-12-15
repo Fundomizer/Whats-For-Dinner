@@ -6,6 +6,7 @@ import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/view_model/recipe_form_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_image_picker.dart';
+import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
 class RecipeFormScreen extends StatefulWidget {
@@ -54,65 +55,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                       horizontal: 20,
                       vertical: 10,
                     ),
-                    child: Column(
-                      spacing: 10,
-                      children: [
-                        SizedBox.square(
-                          dimension: 300,
-                          child:
-                              (_viewModel.recipeImage != null ||
-                                  _viewModel.existingImageUrl != null)
-                              ? imagePreview()
-                              : AppImagePicker(
-                                  onPress: _viewModel.selectRecipeImage,
-                                  prompt: "Add Recipe picture",
-                                ),
-                        ),
-                        TextFormField(
-                          controller: _controllers['name'],
-                          decoration: InputDecoration(
-                            labelText: "Recipe name (Required)",
-                            border: OutlineInputBorder(),
-                            hintText: "Name your recipe",
-                          ),
-                          validator: (value) {
-                            if (value == null ||
-                                value.isEmpty ||
-                                value.trim().isEmpty) {
-                              return "Please enter the recipe's name";
-                            }
-
-                            return null;
-                          },
-                        ),
-                        TextFormField(
-                          decoration: InputDecoration(
-                            labelText: "Description (Optional)",
-                            border: OutlineInputBorder(),
-                            hintText: "Describe your recipe",
-                          ),
-                          controller: _controllers['description'],
-                          minLines: 5,
-                          maxLines: 10,
-                        ),
-                        TextFormField(
-                          decoration: InputDecoration(
-                            labelText: "Instruction (Optional)",
-                            border: OutlineInputBorder(),
-                            hintText: "Write the steps to cook your food",
-                          ),
-                          controller: _controllers['instruction'],
-                          minLines: 5,
-                          maxLines: 10,
-                        ),
-                        ElevatedButton(
-                          onPressed: () => handleSubmit(),
-                          child: Text(
-                            (_isEditing) ? "Update recipe" : "Add recipe",
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: Column(spacing: 10, children: inputFields()),
                   ),
                 ),
               ],
@@ -185,6 +128,61 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
     if (success) context.pop();
+  }
+
+  List<Widget> inputFields() {
+    return [
+      SizedBox.square(
+        dimension: 300,
+        child:
+            (_viewModel.recipeImage != null ||
+                _viewModel.existingImageUrl != null)
+            ? imagePreview()
+            : AppImagePicker(
+                onPress: _viewModel.selectRecipeImage,
+                prompt: "Add Recipe picture",
+              ),
+      ),
+      TextFormField(
+        controller: _controllers['name'],
+        decoration: InputDecoration(
+          labelText: "Recipe name (Required)",
+          border: OutlineInputBorder(),
+          hintText: "Name your recipe",
+        ),
+        validator: (value) {
+          if (value == null || value.isEmpty || value.trim().isEmpty) {
+            return "Please enter the recipe's name";
+          }
+
+          return null;
+        },
+      ),
+      TextFormField(
+        decoration: InputDecoration(
+          labelText: "Description (Optional)",
+          border: OutlineInputBorder(),
+          hintText: "Describe your recipe",
+        ),
+        controller: _controllers['description'],
+        minLines: 5,
+        maxLines: 10,
+      ),
+      TextFormField(
+        decoration: InputDecoration(
+          labelText: "Instruction (Optional)",
+          border: OutlineInputBorder(),
+          hintText: "Write the steps to cook your food",
+        ),
+        controller: _controllers['instruction'],
+        minLines: 5,
+        maxLines: 10,
+      ),
+      ElevatedButton(
+        onPressed: () => handleSubmit(),
+        child: Text((_isEditing) ? "Update recipe" : "Add recipe"),
+      ),
+    ];
   }
 
   Widget imagePreview() {
