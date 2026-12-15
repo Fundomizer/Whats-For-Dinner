@@ -20,7 +20,7 @@ class SeedingServices {
         tags.add(
           TagsCompanion.insert(
             name: name,
-            tagType: type.label,
+            tagType: type.name,
             tagSource: TagSource.builtin.name,
           ),
         );

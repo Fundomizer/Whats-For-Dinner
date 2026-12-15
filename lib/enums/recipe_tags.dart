@@ -1,18 +1,20 @@
 enum TagTypes {
-  countries(label: "Country", key: "country"),
-  ingredients(label: "Ingredients", key: "ingredient"),
-  mealtime(label: "Meal Time", key: "meal_time"),
-  cookingTime(label: "Cooking Time", key: "cooking_time"),
-  dishType(label: "Dish Type", key: "dish_type"),
-  spiceness(label: "Spiciness", key: "spiciness"),
-  occasion(label: "Occasion", key: "occasion");
+  countries(name: "Country", key: "country"),
+  ingredients(name: "Ingredients", key: "ingredient"),
+  mealtime(name: "Meal Time", key: "meal_time"),
+  cookingTime(name: "Cooking Time", key: "cooking_time"),
+  dishType(name: "Dish Type", key: "dish_type"),
+  spiceness(name: "Spiciness", key: "spiciness"),
+  occasion(name: "Occasion", key: "occasion");
 
-  /// For display and will be used as the value when saved in the database
-  final String label;
+  /// For displaying the tag type and
+  /// will be used as the value when saved in the database.
+  /// Use this for a safe way to lookup the tag types
+  final String name;
 
-  /// Use for retreiving seeding tags from tags.json
+  /// Use for retreiving seeding tags from tags.json.
   final String key;
-  TagTypes({required this.label, required this.key});
+  TagTypes({required this.name, required this.key});
 }
 
 enum TagSource {
