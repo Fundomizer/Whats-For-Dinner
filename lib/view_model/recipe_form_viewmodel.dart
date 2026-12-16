@@ -18,6 +18,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
   PlatformFile? recipeImage;
   String? existingImageUrl;
   String? originalImageUrl;
+  List<Tag>? chosenTags;
 
   RecipeFormViewmodel({
     this.isLoading = false,
@@ -50,6 +51,7 @@ class RecipeFormViewmodel extends ChangeNotifier {
         description: description,
         instructions: instructions,
         imageUri: relativePath,
+        tags: chosenTags,
       );
 
       return true;
@@ -146,6 +148,12 @@ class RecipeFormViewmodel extends ChangeNotifier {
     if (existingImageUrl == null) return null;
 
     return await _imageServices.getImageFile(existingImageUrl!);
+  }
+
+  void loadChosenTags(List<Tag> chosen) {
+    chosenTags = chosen;
+    print("Chosen $chosenTags");
+    notifyListeners();
   }
 
   void clearSelectedImage() {

@@ -6,12 +6,14 @@ import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class TagsSelectorModal extends StatefulWidget {
   final List<Tag> availableTags;
-  final VoidCallback? onApply;
+  final List<Tag>? currentTags;
+  final void Function(List<Tag> selectedTags)? onApply;
 
   const TagsSelectorModal({
     super.key,
     required this.availableTags,
-    required this.onApply,
+    this.onApply,
+    this.currentTags,
   });
 
   /// Calls `showModal()` and displays the passed modal
@@ -34,7 +36,19 @@ class TagsSelectorModal extends StatefulWidget {
 }
 
 class _TagsSelectorModalState extends State<TagsSelectorModal> {
-  final List<Tag> selectedTags = [];
+  late final List<Tag> selectedTags;
+  final List<Color> typeColors = [
+    Color.fromRGBO(205, 217, 109, 1),
+    Color.fromRGBO(233, 205, 195, 1),
+    Color.fromRGBO(221, 216, 236, 1),
+    Color.fromRGBO(247, 191, 202, 1),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    selectedTags = List.of(widget.currentTags ?? []);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +56,10 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
       child: FractionallySizedBox(
         widthFactor: 0.9,
         heightFactor: 0.9,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Color.fromRGBO(255, 255, 255, 1),
-            borderRadius: BorderRadius.circular(25),
-          ),
+        child: Material(
+          color: Color.fromRGBO(255, 255, 255, 1),
+          borderRadius: BorderRadius.circular(25),
+          clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: EdgeInsetsGeometry.symmetric(vertical: 20, horizontal: 40),
             child: Column(
@@ -72,23 +85,16 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
                         return SizedBox.shrink();
                       }
 
-                      return Column(
-                        spacing: 8,
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      return ExpansionTile(
+                        title: Text(
+                          type.name,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         children: [
-                          Text(
-                            type.name,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
                           ChipsChoice<Tag>.multiple(
-                            value: typeTags,
-                            choiceItems: C2Choice.listFrom<Tag, Tag>(
-                              source: typeTags,
-                              value: (index, tag) => tag,
-                              label: (index, tag) => tag.name,
-                            ),
-                            wrapped: true,
+                            value: selectedTags
+                                .where((tag) => tag.type == type)
+                                .toList(),
                             onChanged: (value) {
                               setState(() {
                                 selectedTags.removeWhere(
@@ -97,6 +103,27 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
                                 selectedTags.addAll(value);
                               });
                             },
+                            wrapped: true,
+                            choiceLabelBuilder: (item, i) {
+                              return Text(
+                                item.label,
+                                style: TextStyle(color: Colors.black),
+                              );
+                            },
+                            choiceStyle: C2ChipStyle.outlined(
+                              color: typeColors[2],
+                              borderRadius: BorderRadiusGeometry.circular(25),
+                              borderWidth: 2,
+                              selectedStyle: C2ChipStyle.filled(
+                                color: typeColors[2],
+                                foregroundColor: Color.fromRGBO(83, 20, 255, 0),
+                              ),
+                            ),
+                            choiceItems: C2Choice.listFrom<Tag, Tag>(
+                              source: typeTags,
+                              value: (index, tag) => tag,
+                              label: (index, tag) => tag.name,
+                            ),
                           ),
                         ],
                       );
@@ -117,7 +144,7 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
                       ),
                       FilledButton(
                         onPressed: () {
-                          widget.onApply?.call();
+                          widget.onApply?.call(selectedTags);
                           removeModal("TagsSelector");
                         },
                         child: Text("Apply"),
