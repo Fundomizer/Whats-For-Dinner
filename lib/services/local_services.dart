@@ -13,15 +13,17 @@ class LocalServices {
 
   LocalServices();
 
-  /// Adds a new recipe to the database
+  /// Adds a new recipe to the database.
+  /// Returns the ID of the new recipe
   Future<int> addRecipe({
     required String name,
     String? description,
     String? instructions,
     String? imageUri,
+    List<Tag>? tags,
   }) async {
     try {
-      return await _appDatabase
+      final recipeId = await _appDatabase
           .into(_appDatabase.recipes)
           .insert(
             db.RecipesCompanion.insert(
@@ -31,6 +33,22 @@ class LocalServices {
               imageUrl: Value.absentIfNull(imageUri),
             ),
           );
+
+      if (tags != null && tags.isNotEmpty) {
+        await _appDatabase.batch((batch) {
+          batch.insertAll(
+            _appDatabase.recipeTags,
+            tags.map((tag) {
+              return db.RecipeTagsCompanion.insert(
+                recipeId: recipeId,
+                tagId: tag.id,
+              );
+            }),
+          );
+        });
+      }
+
+      return recipeId;
     } on DriftRemoteException catch (exception) {
       final cause = exception.remoteCause;
 
@@ -64,12 +82,35 @@ class LocalServices {
         throw RecipeDoesNotExist(id);
       }
 
+      // Get tags then convert into a list of tags
+      final tagQuery = _appDatabase.select(_appDatabase.tags).join([
+        innerJoin(
+          _appDatabase.recipeTags,
+          _appDatabase.recipeTags.tagId.equalsExp(_appDatabase.tags.id),
+        ),
+      ]);
+
+      tagQuery.where(_appDatabase.recipeTags.recipeId.equals(id));
+
+      final tagRows = await tagQuery.get();
+
+      final tags = tagRows.map((row) {
+        final tag = row.readTable(_appDatabase.tags);
+
+        return Tag(
+          id: tag.id,
+          name: tag.name,
+          type: TagTypes.fromString(tag.tagType)!,
+        );
+      }).toList();
+
       return Recipe(
         id: recipe.id,
         name: recipe.name,
         description: recipe.description,
         instruction: recipe.instruction,
         imageUri: recipe.imageUrl,
+        tags: tags,
       );
     } on Exception catch (e) {
       throw Exception("Unexpected exception: $e");

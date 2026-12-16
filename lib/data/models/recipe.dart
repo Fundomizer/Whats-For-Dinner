@@ -1,3 +1,4 @@
+import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class Recipe {
@@ -6,6 +7,7 @@ class Recipe {
   String? description;
   String? instruction;
   String? imageUri;
+  List<Tag>? tags;
   Country? area;
   RecipeCategories? categories;
   Recipe({
@@ -16,6 +18,7 @@ class Recipe {
     this.imageUri,
     this.area,
     this.categories,
+    this.tags,
   });
 
   static Recipe fromJson(Map<String, dynamic> json) {
