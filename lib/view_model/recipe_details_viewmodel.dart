@@ -91,12 +91,7 @@ class RecipeDetailsViewModel extends ChangeNotifier {
       }
 
       // Delete the recipe itself
-      int rows = await _localServices.deleteRecipe(id);
-
-      if (rows != 1) {
-        errorMessage = "Could not delete recipe";
-        return false;
-      }
+      await _localServices.deleteRecipe(id);
 
       return true;
     } on Exception catch (e) {

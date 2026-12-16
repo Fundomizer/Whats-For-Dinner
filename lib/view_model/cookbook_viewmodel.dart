@@ -45,12 +45,7 @@ class CookbookViewmodel extends ChangeNotifier {
       }
 
       // Delete the recipe itself
-      int rows = await _services.deleteRecipe(id);
-
-      if (rows != 1) {
-        errorMessage = "Could not delete recipe";
-        return false;
-      }
+      await _services.deleteRecipe(id);
 
       return true;
     } on Exception catch (e) {

@@ -113,25 +113,20 @@ class LocalServices {
         tags: tags,
       );
     } on Exception catch (e) {
-      throw Exception("Unexpected exception: $e");
+      throw Exception(e);
     }
   }
 
-  Future<int> deleteRecipe(int id) async {
-    try {
-      // Note: Deletion of the image will be handled by the viewmodel
-      final rowsAffected = await (_appDatabase.delete(
+  Future<void> deleteRecipe(int id) async {
+    await _appDatabase.transaction(() async {
+      await (_appDatabase.delete(
+        _appDatabase.recipeTags,
+      )..where((tbl) => tbl.recipeId.equals(id))).go();
+
+      await (_appDatabase.delete(
         _appDatabase.recipes,
       )..where((tbl) => tbl.id.equals(id))).go();
-
-      if (rowsAffected != 1) {
-        throw RecipeDoesNotExist(id);
-      }
-
-      return rowsAffected;
-    } on Exception catch (e) {
-      return throw Exception(e.toString());
-    }
+    });
   }
 
   Future<int> updateRecipe(Recipe updatedRecipe) async {
