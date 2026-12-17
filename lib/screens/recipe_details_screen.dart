@@ -109,45 +109,47 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                     return Text("Error ${_viewModel.error}");
                   }
 
-                  return Padding(
-                    padding: EdgeInsetsGeometry.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: Column(
-                      spacing: 10,
-                      children: [
-                        SizedBox.square(
-                          dimension: 150,
-                          child: AppImage(
-                            imageUri: _viewModel.recipe!.imageUri,
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsetsGeometry.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        spacing: 10,
+                        children: [
+                          SizedBox.square(
+                            dimension: 150,
+                            child: AppImage(
+                              imageUri: _viewModel.recipe!.imageUri,
+                            ),
                           ),
-                        ),
-                        Text(_viewModel.recipe!.name),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 5,
-                          children:
-                              _viewModel.recipe?.tags
-                                  ?.map(
-                                    (r) => Chip(
-                                      label: Text(r.name),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(25),
+                          Text(_viewModel.recipe!.name),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 5,
+                            children:
+                                _viewModel.recipe?.tags
+                                    ?.map(
+                                      (r) => Chip(
+                                        label: Text(r.name),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadiusGeometry.circular(25),
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                  .toList() ??
-                              [],
-                        ),
+                                    )
+                                    .toList() ??
+                                [],
+                          ),
 
-                        if (_viewModel.recipe!.description != null)
-                          Text("${_viewModel.recipe!.description}"),
+                          if (_viewModel.recipe!.description != null)
+                            Text("${_viewModel.recipe!.description}"),
 
-                        if (_viewModel.recipe!.instruction != null)
-                          Text("${_viewModel.recipe!.instruction}"),
-                      ],
+                          if (_viewModel.recipe!.instruction != null)
+                            Text("${_viewModel.recipe!.instruction}"),
+                        ],
+                      ),
                     ),
                   );
                 },
