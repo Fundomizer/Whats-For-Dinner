@@ -1,6 +1,10 @@
 import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class Tag {
+  /// Unique ID associated with the Tag object.
+  /// If the Tag has an ID of zero, it means its parsed from an online source
+  /// and is not in the Local database of the application.
+  /// TODO there might be a better way to implement parsing tags from an online source
   int id;
   String name;
   TagTypes type;

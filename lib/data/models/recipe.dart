@@ -2,34 +2,40 @@ import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class Recipe {
+  /// The unique ID of the Recipe
   int id;
   String name;
   String? description;
   String? instruction;
   String? imageUri;
   List<Tag>? tags;
-  Country? area;
-  RecipeCategories? categories;
   Recipe({
     required this.id,
     required this.name,
     this.description,
     this.instruction,
     this.imageUri,
-    this.area,
-    this.categories,
     this.tags,
   });
 
-  static Recipe fromJson(Map<String, dynamic> json) {
+  static Recipe fromMealDbJson(Map<String, dynamic> json) {
     return Recipe(
       id: int.parse(json["idMeal"]),
       name: json["strMeal"],
-      // TODO add in description here later on, or adjust the data model
       instruction: json["strInstructions"],
       imageUri: json["strMealThumb"],
-      area: Country.fromString(json["strArea"]),
-      categories: RecipeCategories.fromString(json["strCategory"]),
+      tags: [
+        // Parse country and category into tags of the application
+        // It having an ID of zero means its from an online source
+        if (json["strArea"] != null)
+          Tag(
+            id: 0,
+            name: json["strArea"],
+            type: TagTypes.online,
+          ), // TODO I think this should use Country tag type instead
+        if (json["strCategory"] != null)
+          Tag(id: 0, name: json["strCategory"], type: TagTypes.online),
+      ],
     );
   }
 
@@ -37,10 +43,8 @@ class Recipe {
     return Recipe(
       id: map['id'],
       name: map['name'],
-      area: map['area'],
       description: map['description'],
       instruction: map['instruction'],
-      categories: map['categories'],
       imageUri: map['imageUri'],
     );
   }
@@ -52,8 +56,6 @@ class Recipe {
       'description': description,
       'instruction': instruction,
       'imageUri': imageUri,
-      'area': area,
-      'categories': categories,
     };
   }
 
@@ -70,7 +72,7 @@ class Recipe {
 
   @override
   String toString() =>
-      "Recipe(id: $id, name: $name, description: $description, instruction: $instruction, imageUri: $imageUri, area: $area, categories: $categories)";
+      "Recipe(id: $id, name: $name, description: $description, instruction: $instruction, imageUri: $imageUri)";
 }
 
 /// Data transfer object version of `Recipe`
@@ -130,11 +132,19 @@ class RecipePreview {
     this.tags,
   });
 
-  static RecipePreview fromJson(Map<String, dynamic> json) {
+  static RecipePreview fromMealDbJson(Map<String, dynamic> json) {
+    print("JSON object $json");
+
     return RecipePreview(
       id: int.parse(json["idMeal"]),
       name: json["strMeal"],
       imageUri: json["strMealThumb"],
+      tags: [
+        if (json["strArea"] != null)
+          Tag(id: 0, name: json["strArea"], type: TagTypes.online),
+        if (json["strCategory"] != null)
+          Tag(id: 0, name: json["strCategory"], type: TagTypes.online),
+      ],
     );
   }
 

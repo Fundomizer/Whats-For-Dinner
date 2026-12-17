@@ -73,9 +73,7 @@ enum RecipeCategories {
   }
 }
 
-// TODO remove this later on
 enum Country {
-  // TODO might be a better idea to make this dynamic, like make the creation of country enum dynamic
   afghanistan('Afghan', 'Afghanistan'),
   albania('Albanian', 'Albania'),
   algeria('Algerian', 'Algeria'),

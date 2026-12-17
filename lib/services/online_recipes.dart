@@ -15,7 +15,6 @@ class MealDBService {
   }
 
   /// Fetches one recipe based on the ID
-  /// TODO needs fixing
   Future<dynamic> fetchById(int id) async {
     final uri = Uri.parse("${baseUri}lookup.php?i=$id");
     final response = await http.get(uri);
@@ -25,7 +24,7 @@ class MealDBService {
     }
     final data = json.decode(response.body) as Map<String, dynamic>;
     final object = data["meals"][0];
-    final recipe = Recipe.fromJson(object);
+    final recipe = Recipe.fromMealDbJson(object);
     return recipe;
   }
 
@@ -42,7 +41,7 @@ class MealDBService {
         json.decode(response.body) as Map<String, dynamic>;
     final List<dynamic> meals = data["meals"] as List<dynamic>;
     final recipes = meals.map((meal) {
-      return RecipePreview.fromJson(meal as Map<String, dynamic>);
+      return RecipePreview.fromMealDbJson(meal as Map<String, dynamic>);
     }).toList();
 
     return recipes;
@@ -66,7 +65,7 @@ class MealDBService {
 
     final List<dynamic> meals = data["meals"] as List<dynamic>;
     recipes = meals.map((meal) {
-      return RecipePreview.fromJson(meal as Map<String, dynamic>);
+      return RecipePreview.fromMealDbJson(meal as Map<String, dynamic>);
     }).toList();
 
     return recipes;
