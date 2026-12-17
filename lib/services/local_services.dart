@@ -61,14 +61,23 @@ class LocalServices {
   }
 
   Stream<List<RecipePreview>> fetchRecipes() {
-    return _appDatabase.select(_appDatabase.recipes).watch().map((recipes) {
-      return recipes.map((recipe) {
-        return RecipePreview(
-          id: recipe.id,
-          name: recipe.name,
-          imageUri: recipe.imageUrl,
-        );
-      }).toList();
+    return _appDatabase.select(_appDatabase.recipes).watch().asyncMap((
+      recipes,
+    ) async {
+      final previews = await Future.wait(
+        recipes.map((recipe) async {
+          final tags = await _fetchRecipeTags(recipe.id);
+
+          return RecipePreview(
+            id: recipe.id,
+            name: recipe.name,
+            imageUri: recipe.imageUrl,
+            tags: tags,
+          );
+        }),
+      );
+
+      return previews;
     });
   }
 
@@ -163,5 +172,31 @@ class LocalServices {
         );
       }).toList();
     });
+  }
+
+  Future<List<Tag>> _fetchRecipeTags(int id) async {
+    // Get tags then convert into a list of tags
+    final tagQuery = _appDatabase.select(_appDatabase.tags).join([
+      innerJoin(
+        _appDatabase.recipeTags,
+        _appDatabase.recipeTags.tagId.equalsExp(_appDatabase.tags.id),
+      ),
+    ]);
+
+    tagQuery.where(_appDatabase.recipeTags.recipeId.equals(id));
+
+    final tagRows = await tagQuery.get();
+
+    final tags = tagRows.map((row) {
+      final tag = row.readTable(_appDatabase.tags);
+
+      return Tag(
+        id: tag.id,
+        name: tag.name,
+        type: TagTypes.fromString(tag.tagType)!,
+      );
+    }).toList();
+
+    return tags;
   }
 }
