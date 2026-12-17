@@ -84,6 +84,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
       _controllers['name']!.text = recipe.name;
       _controllers['description']!.text = recipe.description ?? '';
       _controllers['instruction']!.text = recipe.instruction ?? '';
+      _viewModel.chosenTags = recipe.tags;
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -111,6 +112,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
               description: description,
               instruction: instruction,
               imageUri: imagePath,
+              tags: _viewModel.chosenTags
             ),
           )
         : await _viewModel.saveRecipe(
