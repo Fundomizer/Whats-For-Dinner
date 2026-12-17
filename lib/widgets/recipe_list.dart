@@ -23,6 +23,22 @@ class RecipeList extends StatelessWidget {
         return ListTile(
           leading: AppImage(imageUri: recipe.imageUri),
           title: Text(recipe.name),
+          subtitle: (recipe.tags != null)
+              ? Wrap(
+                  spacing: 8,
+                  runSpacing: 5,
+                  children: recipe.tags!
+                      .map(
+                        (e) => Chip(
+                          label: Text(e.name),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(25),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                )
+              : null,
           onTap: (onRecipeTap == null) ? null : () => onRecipeTap!(recipe),
           trailing: (trailingBuilder != null) ? trailingBuilder!(recipe) : null,
         );
