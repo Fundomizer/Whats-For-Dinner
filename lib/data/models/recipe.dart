@@ -57,6 +57,17 @@ class Recipe {
     };
   }
 
+  RecipeDto toRecpeDto() {
+    return RecipeDto(
+      id: id,
+      name: name,
+      description: description,
+      instruction: instruction,
+      tags: tags,
+      imageUri: imageUri,
+    );
+  }
+
   @override
   String toString() =>
       "Recipe(id: $id, name: $name, description: $description, instruction: $instruction, imageUri: $imageUri, area: $area, categories: $categories)";
@@ -71,6 +82,7 @@ class RecipeDto {
   String? imageUri;
   Country? area;
   RecipeCategories? categories;
+  List<Tag>? tags;
   RecipeDto({
     this.id,
     this.name,
@@ -79,6 +91,7 @@ class RecipeDto {
     this.imageUri,
     this.area,
     this.categories,
+    this.tags,
   });
 
   /// Converts the Dto object into a Recipe object.
@@ -92,6 +105,7 @@ class RecipeDto {
       description: description ?? "",
       instruction: instruction ?? "",
       imageUri: imageUri ?? "",
+      tags: tags ?? [],
     );
   }
 
@@ -107,8 +121,14 @@ class RecipePreview {
   int id;
   String name;
   String? imageUri;
+  List<Tag>? tags;
 
-  RecipePreview({required this.id, required this.name, this.imageUri});
+  RecipePreview({
+    required this.id,
+    required this.name,
+    this.imageUri,
+    this.tags,
+  });
 
   static RecipePreview fromJson(Map<String, dynamic> json) {
     return RecipePreview(
