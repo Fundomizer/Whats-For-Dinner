@@ -193,7 +193,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         decoration: InputDecoration(
           labelText: "Description (Optional)",
           border: OutlineInputBorder(),
-          hintText: "Describe your recipe",
+          hintText: "Describe your recipe and its ingredients",
         ),
         controller: _controllers['description'],
         minLines: 5,
@@ -203,7 +203,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         decoration: InputDecoration(
           labelText: "Instruction (Optional)",
           border: OutlineInputBorder(),
-          hintText: "Write the steps to cook your food",
+          hintText: "Write the steps on how to cook the recipe",
         ),
         controller: _controllers['instruction'],
         minLines: 5,
