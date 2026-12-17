@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
@@ -13,22 +14,30 @@ class CookbookViewmodel extends ChangeNotifier {
   final ImageServices _imageServices = getIt<ImageServices>();
 
   String searchQuery = '';
+  List<Tag>? chosenFilters;
 
   CookbookViewmodel({this.errorMessage, this.isLoading = false});
 
   Stream<List<RecipePreview>> get recipes {
     final recipes = _services.fetchRecipes();
 
-    if (searchQuery.isEmpty) {
-      return recipes;
-    }
+    return recipes.map((list) {
+      return list.where((recipe) {
+        final matchesSearch =
+            searchQuery.isEmpty ||
+            recipe.name.toLowerCase().contains(searchQuery.toLowerCase());
 
-    return recipes.map(
-      (list) => list
-          .where((recipe) => recipe.name.toLowerCase().contains(searchQuery))
-          .toList(),
-    );
+        final matchesTags =
+            chosenFilters == null ||
+            chosenFilters!.isEmpty ||
+            chosenFilters!.every((filter) => recipe.tags!.contains(filter));
+
+        return matchesSearch && matchesTags;
+      }).toList();
+    });
   }
+
+  Stream<List<Tag>> get availableTags => _services.fetchTags();
 
   Future<bool> deleteRecipe(int id) async {
     isLoading = true;
@@ -58,4 +67,8 @@ class CookbookViewmodel extends ChangeNotifier {
     return false;
   }
 
+  void loadChosenFilters(List<Tag> chosen) {
+    chosenFilters = chosen;
+    notifyListeners();
+  }
 }
