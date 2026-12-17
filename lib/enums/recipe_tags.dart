@@ -5,7 +5,8 @@ enum TagTypes {
   cookingTime(name: "Cooking Time", key: "cooking_time"),
   dishType(name: "Dish Type", key: "dish_type"),
   spiceness(name: "Spiciness", key: "spiciness"),
-  occasion(name: "Occasion", key: "occasion");
+  occasion(name: "Occasion", key: "occasion"),
+  online(name: "Online tag", key: "");
 
   /// For displaying the tag type and
   /// will be used as the value when saved in the database.

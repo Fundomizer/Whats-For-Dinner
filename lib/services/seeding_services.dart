@@ -15,6 +15,7 @@ class SeedingServices {
     List<TagsCompanion> tags = [];
 
     for (final type in TagTypes.values) {
+      if (type == TagTypes.online) continue;
       final List<dynamic> tagValues = data[type.key] ?? [];
       for (final name in tagValues) {
         tags.add(
