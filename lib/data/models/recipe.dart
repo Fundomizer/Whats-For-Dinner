@@ -133,8 +133,6 @@ class RecipePreview {
   });
 
   static RecipePreview fromMealDbJson(Map<String, dynamic> json) {
-    print("JSON object $json");
-
     return RecipePreview(
       id: int.parse(json["idMeal"]),
       name: json["strMeal"],

@@ -39,8 +39,6 @@ class ImageServices {
   Future<void> deleteImage(String imagePath) async {
     final file = await getImageFile(imagePath);
 
-    print("deleting: ${file.path}");
-
     if (await file.exists()) {
       await file.delete();
     }

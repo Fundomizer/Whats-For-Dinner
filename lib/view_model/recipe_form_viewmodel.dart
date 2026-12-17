@@ -152,7 +152,6 @@ class RecipeFormViewmodel extends ChangeNotifier {
 
   void loadChosenTags(List<Tag> chosen) {
     chosenTags = chosen;
-    print("Chosen $chosenTags");
     notifyListeners();
   }
 

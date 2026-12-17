@@ -112,7 +112,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
               description: description,
               instruction: instruction,
               imageUri: imagePath,
-              tags: _viewModel.chosenTags
+              tags: _viewModel.chosenTags,
             ),
           )
         : await _viewModel.saveRecipe(
@@ -165,18 +165,26 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         spacing: 10,
         children: [
           tagSelector(),
-          ...?_viewModel.chosenTags?.map(
-            (tag) => Chip(
-              label: Text(tag.name),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadiusGeometry.circular(25),
-              ),
-              onDeleted: () {
-                setState(() {
-                  _viewModel.chosenTags!.remove(tag);
-                });
-              },
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 5,
+            children:
+                _viewModel.chosenTags
+                    ?.map(
+                      (tag) => Chip(
+                        label: Text(tag.name),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusGeometry.circular(25),
+                        ),
+                        onDeleted: () {
+                          setState(() {
+                            _viewModel.chosenTags!.remove(tag);
+                          });
+                        },
+                      ),
+                    )
+                    .toList() ??
+                [],
           ),
         ],
       ),
