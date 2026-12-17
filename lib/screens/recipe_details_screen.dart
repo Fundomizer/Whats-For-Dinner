@@ -125,19 +125,21 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                         ),
                         Text(_viewModel.recipe!.name),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           spacing: 5,
-                          children: [
-                            if (_viewModel.recipe!.area?.country != null)
-                              Chip(
-                                label: Text(_viewModel.recipe!.area!.country),
-                              ),
-                            if (_viewModel.recipe!.categories?.name != null)
-                              Chip(
-                                label: Text(
-                                  _viewModel.recipe!.categories!.name,
-                                ),
-                              ),
-                          ],
+                          children:
+                              _viewModel.recipe?.tags
+                                  ?.map(
+                                    (r) => Chip(
+                                      label: Text(r.name),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(25),
+                                      ),
+                                    ),
+                                  )
+                                  .toList() ??
+                              [],
                         ),
 
                         if (_viewModel.recipe!.description != null)
