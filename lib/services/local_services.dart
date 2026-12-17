@@ -91,27 +91,7 @@ class LocalServices {
         throw RecipeDoesNotExist(id);
       }
 
-      // Get tags then convert into a list of tags
-      final tagQuery = _appDatabase.select(_appDatabase.tags).join([
-        innerJoin(
-          _appDatabase.recipeTags,
-          _appDatabase.recipeTags.tagId.equalsExp(_appDatabase.tags.id),
-        ),
-      ]);
-
-      tagQuery.where(_appDatabase.recipeTags.recipeId.equals(id));
-
-      final tagRows = await tagQuery.get();
-
-      final tags = tagRows.map((row) {
-        final tag = row.readTable(_appDatabase.tags);
-
-        return Tag(
-          id: tag.id,
-          name: tag.name,
-          type: TagTypes.fromString(tag.tagType)!,
-        );
-      }).toList();
+      final tags = await _fetchRecipeTags(id);
 
       return Recipe(
         id: recipe.id,
@@ -139,16 +119,35 @@ class LocalServices {
   }
 
   Future<int> updateRecipe(Recipe updatedRecipe) async {
-    try {
-      int rowsAffected =
+    return await _appDatabase.transaction(() async {
+      
+      await (_appDatabase.delete(
+        _appDatabase.recipeTags,
+      )..where((table) => table.recipeId.equals(updatedRecipe.id))).go();
+
+      if (updatedRecipe.tags != null && updatedRecipe.tags!.isNotEmpty) {
+        await _appDatabase.batch((batch) {
+          batch.insertAll(
+            _appDatabase.recipeTags,
+            updatedRecipe.tags!.map((tag) {
+              return db.RecipeTagsCompanion.insert(
+                recipeId: updatedRecipe.id,
+                tagId: tag.id,
+              );
+            }).toList(),
+          );
+        });
+      }
+
+      final rowsAffected =
           await (_appDatabase.update(
             _appDatabase.recipes,
           )..where((table) => table.id.equals(updatedRecipe.id))).write(
             db.RecipesCompanion(
               name: Value(updatedRecipe.name),
-              description: Value.absentIfNull(updatedRecipe.description),
-              instruction: Value.absentIfNull(updatedRecipe.instruction),
-              imageUrl: Value.absentIfNull(updatedRecipe.imageUri),
+              description: Value(updatedRecipe.description),
+              instruction: Value(updatedRecipe.instruction),
+              imageUrl: Value(updatedRecipe.imageUri),
             ),
           );
 
@@ -157,9 +156,7 @@ class LocalServices {
       }
 
       return rowsAffected;
-    } on Exception catch (e) {
-      throw Exception("Unexpected exception: $e");
-    }
+    });
   }
 
   Stream<List<Tag>> fetchTags() {
