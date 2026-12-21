@@ -19,7 +19,6 @@ class _RouletteScreenState extends State<RouletteScreen> {
   final RouletteViewmodel _viewModel = RouletteViewmodel();
   List<RecipePreview> _currentRecipes = [];
   bool isSpinning = false;
-  late FlutterCarousel carousel;
   FlutterCarouselController carouselController = FlutterCarouselController();
 
   @override
@@ -61,11 +60,16 @@ class _RouletteScreenState extends State<RouletteScreen> {
                         children: [
                           tagSelector(),
                           ..._viewModel.chosenFilters.map(
-                            (recipe) => Chip(
-                              label: Text(recipe.name),
+                            (filter) => Chip(
+                              label: Text(filter.name),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadiusGeometry.circular(25),
                               ),
+                              onDeleted: () {
+                                setState(() {
+                                  _viewModel.chosenFilters.remove(filter);
+                                });
+                              },
                             ),
                           ),
                         ],
@@ -77,7 +81,12 @@ class _RouletteScreenState extends State<RouletteScreen> {
                     child: recipeCarousel(),
                   ),
                   FilledButton(
-                    onPressed: onSpinPress,
+                    onPressed: () {
+                      if (_currentRecipes.length != 1 &&
+                          _currentRecipes.isEmpty) {
+                        onSpinPress();
+                      }
+                    },
                     child: Text("Spin roulette"),
                   ),
                 ],
@@ -93,6 +102,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
     if (_currentRecipes.isEmpty) {
       return;
     }
+
     int index = Random().nextInt(_currentRecipes.length);
     isSpinning = true;
     await handleSpinAnimation(index);
@@ -224,7 +234,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
           );
         }).toList();
 
-        return carousel = FlutterCarousel(
+        return FlutterCarousel(
           controller: carouselController,
           items: recipeCards,
           infinite: true,
