@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/data/models/tag.dart';
+import 'package:whatsfordinner/enums/widget_variants/app_button_variants.dart';
 import 'package:whatsfordinner/view_model/roulette_viewmodel.dart';
 import 'package:whatsfordinner/widgets/app_button.dart';
 import 'package:whatsfordinner/widgets/app_chips_list.dart';
@@ -58,11 +59,24 @@ class _RouletteScreenState extends State<RouletteScreen> {
                   Row(
                     children: [
                       AppTagsList(
+                        wrapCrossAlignment: WrapCrossAlignment.center,
                         chosenTags: _viewModel.chosenFilters,
-                        onDelete: (tag) {
-                          _viewModel.removeFilter(tag);
-                        },
-                        leading: Text("Including filters:"),
+                        onDelete: _viewModel.removeFilter,
+                        leading: (_viewModel.chosenFilters.isNotEmpty)
+                            ? Text("Including filters:")
+                            : null,
+                        trailing: (_viewModel.chosenFilters.isNotEmpty)
+                            ? AppButton(
+                                onPress: _viewModel.clearFilters,
+                                label: Text(
+                                  "Clear all",
+                                  style: TextStyle(
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                                variant: AppButtonVariants.shapeless,
+                              )
+                            : null,
                       ),
                     ],
                   ),
@@ -71,7 +85,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
                     margin: EdgeInsets.symmetric(horizontal: 50),
                     child: recipeCarousel(),
                   ),
-                  OutlinedButton(onPressed: onSpinPress, child: Text("Spin")),
+                  AppButton(label: Text("Spin"), onPress: onSpinPress),
                 ],
               ),
             ),

@@ -5,7 +5,7 @@ import 'package:whatsfordinner/main.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 
 class RouletteViewmodel extends ChangeNotifier {
-  LocalServices _services = getIt<LocalServices>();
+  final LocalServices _services = getIt<LocalServices>();
   List<Tag> chosenFilters = [];
 
   Stream<List<RecipePreview>> get recipes {
@@ -31,6 +31,11 @@ class RouletteViewmodel extends ChangeNotifier {
 
   void removeFilter(Tag tag) {
     chosenFilters.remove(tag);
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    chosenFilters.clear();
     notifyListeners();
   }
 }
