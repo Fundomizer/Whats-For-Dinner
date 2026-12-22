@@ -5,24 +5,36 @@ import 'package:whatsfordinner/data/models/tag.dart';
 class AppTagsList extends StatefulWidget {
   List<Tag>? chosenTags = [];
 
+  Widget? leading;
+  Widget? trailing;
+
   /// Custom `onDeleted` callback for the Chip
   void Function(Tag tag)? onDelete;
-
-  /// Custom leading widget
-  Widget? leading;
-
   double spacing;
   double runSpacing;
   WrapAlignment wrapAlignment;
+  WrapCrossAlignment wrapCrossAlignment;
+  Clip clipBehavior;
+  Axis direction;
+  WrapAlignment runAlignment;
+  TextDirection textDirection;
+  VerticalDirection verticalDirection;
 
   AppTagsList({
     super.key,
     this.chosenTags,
     this.onDelete,
     this.leading,
+    this.trailing,
     this.runSpacing = 5,
     this.spacing = 8,
     this.wrapAlignment = WrapAlignment.start,
+    this.wrapCrossAlignment = WrapCrossAlignment.start,
+    this.clipBehavior = Clip.none,
+    this.direction = Axis.horizontal,
+    this.runAlignment = WrapAlignment.start,
+    this.textDirection = TextDirection.ltr,
+    this.verticalDirection = VerticalDirection.up,
   });
 
   @override
@@ -33,6 +45,12 @@ class _AppTagsListState extends State<AppTagsList> {
   @override
   Widget build(BuildContext context) {
     return Wrap(
+      clipBehavior: widget.clipBehavior,
+      crossAxisAlignment: widget.wrapCrossAlignment,
+      direction: widget.direction,
+      runAlignment: widget.runAlignment,
+      textDirection: widget.textDirection,
+      verticalDirection: widget.verticalDirection,
       spacing: widget.spacing,
       runSpacing: widget.runSpacing,
       alignment: widget.wrapAlignment,
@@ -51,6 +69,8 @@ class _AppTagsListState extends State<AppTagsList> {
               ),
             ) ??
             [],
+
+        if (widget.trailing != null) widget.trailing!,
       ],
     );
   }
