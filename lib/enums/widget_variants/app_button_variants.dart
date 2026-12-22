@@ -1,1 +1,1 @@
-enum AppButtonVariants { outlined, filled }
+enum AppButtonVariants { outlined, filled, shapeless }

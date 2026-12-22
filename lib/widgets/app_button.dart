@@ -16,7 +16,7 @@ class AppButton extends StatelessWidget {
   /// Custom styling if need be.
   /// This merges the current style with the passed style
   final ButtonStyle? style;
-  AppButton({
+  const AppButton({
     super.key,
     required this.label,
     this.onPress,
@@ -52,6 +52,13 @@ class AppButton extends StatelessWidget {
               borderRadius: BorderRadiusGeometry.circular(borderRadius),
             ),
           ).merge(style),
+        );
+      case AppButtonVariants.shapeless:
+        return TextButton.icon(
+          onPressed: onPress,
+          label: label,
+          icon: icon,
+          style: style,
         );
     }
   }
