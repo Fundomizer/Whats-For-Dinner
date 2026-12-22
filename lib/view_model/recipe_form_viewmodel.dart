@@ -160,4 +160,8 @@ class RecipeFormViewmodel extends ChangeNotifier {
     existingImageUrl = null;
     notifyListeners();
   }
+
+  void removeTag(Tag tag) {
+    if (chosenTags != null) chosenTags!.remove(tag);
+  }
 }

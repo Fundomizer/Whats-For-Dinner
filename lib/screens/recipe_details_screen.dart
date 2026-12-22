@@ -4,6 +4,7 @@ import 'package:whatsfordinner/enums/menu_item_values.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
 import 'package:whatsfordinner/widgets/modals/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
@@ -125,22 +126,9 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                             ),
                           ),
                           Text(_viewModel.recipe!.name),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: 5,
-                            children:
-                                _viewModel.recipe?.tags
-                                    ?.map(
-                                      (r) => Chip(
-                                        label: Text(r.name),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadiusGeometry.circular(25),
-                                        ),
-                                      ),
-                                    )
-                                    .toList() ??
-                                [],
+
+                          AppTagsList(
+                            chosenTags: _viewModel.recipe?.tags ?? [],
                           ),
 
                           if (_viewModel.recipe!.description != null)

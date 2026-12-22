@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/view_model/roulette_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
@@ -55,24 +56,12 @@ class _RouletteScreenState extends State<RouletteScreen> {
                     spacing: 10,
                     children: [
                       Text("Choose filters:"),
-                      Row(
-                        spacing: 8,
-                        children: [
-                          tagSelector(),
-                          ..._viewModel.chosenFilters.map(
-                            (filter) => Chip(
-                              label: Text(filter.name),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadiusGeometry.circular(25),
-                              ),
-                              onDeleted: () {
-                                setState(() {
-                                  _viewModel.chosenFilters.remove(filter);
-                                });
-                              },
-                            ),
-                          ),
-                        ],
+                      tagSelector(),
+                      AppTagsList(
+                        chosenTags: _viewModel.chosenFilters,
+                        onDelete: (tag) {
+                          _viewModel.removeFilter(tag);
+                        },
                       ),
                     ],
                   ),

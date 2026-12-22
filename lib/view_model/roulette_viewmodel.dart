@@ -28,4 +28,9 @@ class RouletteViewmodel extends ChangeNotifier {
     chosenFilters = chosen;
     notifyListeners();
   }
+
+  void removeFilter(Tag tag) {
+    chosenFilters.remove(tag);
+    notifyListeners();
+  }
 }
