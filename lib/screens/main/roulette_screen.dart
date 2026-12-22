@@ -72,7 +72,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
                   FilledButton(
                     onPressed: () {
                       if (_currentRecipes.length != 1 &&
-                          _currentRecipes.isEmpty) {
+                          _currentRecipes.isNotEmpty) {
                         onSpinPress();
                       }
                     },
