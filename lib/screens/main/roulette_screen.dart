@@ -3,9 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/view_model/roulette_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_button.dart';
 import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/app_streambuilder.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
@@ -25,12 +28,6 @@ class _RouletteScreenState extends State<RouletteScreen> {
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (carouselController.isAttached) {
-        carouselController.stopAutoPlay();
-      }
-    });
   }
 
   @override
@@ -49,35 +46,32 @@ class _RouletteScreenState extends State<RouletteScreen> {
                 horizontal: 20,
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 8,
                 children: [
-                  Text("Don't know what to cook? Try doing a roulette"),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 10,
+                  Row(
                     children: [
-                      Text("Choose filters:"),
-                      tagSelector(),
+                      Text("Don't know what to cook? Try doing a roulette"),
+                    ],
+                  ),
+                  Row(children: [tagSelector()]),
+                  Row(
+                    children: [
                       AppTagsList(
                         chosenTags: _viewModel.chosenFilters,
                         onDelete: (tag) {
                           _viewModel.removeFilter(tag);
                         },
+                        leading: Text("Including filters:"),
                       ),
                     ],
                   ),
+                  Divider(height: 1),
                   Container(
                     margin: EdgeInsets.symmetric(horizontal: 50),
                     child: recipeCarousel(),
                   ),
-                  FilledButton(
-                    onPressed: () {
-                      if (_currentRecipes.length != 1 &&
-                          _currentRecipes.isNotEmpty) {
-                        onSpinPress();
-                      }
-                    },
-                    child: Text("Spin roulette"),
-                  ),
+                  OutlinedButton(onPressed: onSpinPress, child: Text("Spin")),
                 ],
               ),
             ),
@@ -87,15 +81,17 @@ class _RouletteScreenState extends State<RouletteScreen> {
     );
   }
 
-  void onSpinPress() async {
-    if (_currentRecipes.isEmpty) {
+  Future<void> onSpinPress() async {
+    if (_currentRecipes.length <= 1 || isSpinning) {
       return;
     }
-
-    int index = Random().nextInt(_currentRecipes.length);
+    final index = Random().nextInt(_currentRecipes.length);
     isSpinning = true;
-    await handleSpinAnimation(index);
-    isSpinning = false;
+    try {
+      await handleSpinAnimation(index);
+    } finally {
+      isSpinning = false;
+    }
   }
 
   Future<void> handleSpinAnimation(int targetIndex) async {
@@ -143,59 +139,32 @@ class _RouletteScreenState extends State<RouletteScreen> {
   }
 
   Widget tagSelector() {
-    return StreamBuilder(
+    return AppStreamBuilder<List<Tag>>(
       stream: _viewModel.availableTags,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return SizedBox.fromSize(
-            size: Size(50, 50),
-            child: CircularProgressIndicator(),
-          );
-        }
+        final tags = snapshot;
+        return AppButton(
+          label: Text("Filters"),
+          icon: Icon(Icons.filter_list),
+          onPress: () {
+            final modal = TagsSelectorModal(
+              availableTags: tags,
+              onApply: _viewModel.loadChosenFilters,
+              currentTags: _viewModel.chosenFilters,
+            );
 
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              "Error loading tags. Might be a problem with the Stream: ${snapshot.error.toString()}",
-            ),
-          );
-        }
-
-        final tags = snapshot.data;
-        TagsSelectorModal modal = TagsSelectorModal(
-          availableTags: tags!,
-          onApply: _viewModel.loadChosenFilters,
-          currentTags: _viewModel.chosenFilters,
-        );
-
-        return FilledButton(
-          onPressed: () => TagsSelectorModal.show(context, modal),
-          child: Text("Choose filters"),
+            TagsSelectorModal.show(context, modal);
+          },
         );
       },
     );
   }
 
   Widget recipeCarousel() {
-    return StreamBuilder(
+    return AppStreamBuilder<List<RecipePreview>>(
       stream: _viewModel.recipes,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return SizedBox.fromSize(
-            size: Size(50, 50),
-            child: CircularProgressIndicator(),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              "Error loading tags. Might be a problem with the Stream: ${snapshot.error.toString()}",
-            ),
-          );
-        }
-
-        final recipes = snapshot.data ?? [];
+        final recipes = snapshot;
         _currentRecipes = recipes;
 
         if (_currentRecipes.isEmpty) {

@@ -3,24 +3,26 @@ import 'package:whatsfordinner/data/models/tag.dart';
 
 /// Displays Tag objects into a Pill shaped Chip
 class AppTagsList extends StatefulWidget {
-  List<Tag>? chosenTags = [];
+  /// List of tag objects to display as chips
+  final List<Tag>? chosenTags;
 
-  Widget? leading;
-  Widget? trailing;
+  final Widget? leading;
 
-  /// Custom `onDeleted` callback for the Chip
-  void Function(Tag tag)? onDelete;
-  double spacing;
-  double runSpacing;
-  WrapAlignment wrapAlignment;
-  WrapCrossAlignment wrapCrossAlignment;
-  Clip clipBehavior;
-  Axis direction;
-  WrapAlignment runAlignment;
-  TextDirection textDirection;
-  VerticalDirection verticalDirection;
+  final Widget? trailing;
 
-  AppTagsList({
+  /// Custom `onDeleted` callback for when a chip is removed
+  final Function(Tag tag)? onDelete;
+  final double spacing;
+  final double runSpacing;
+  final WrapAlignment wrapAlignment;
+  final WrapCrossAlignment wrapCrossAlignment;
+  final Clip clipBehavior;
+  final Axis direction;
+  final WrapAlignment runAlignment;
+  final TextDirection textDirection;
+  final VerticalDirection verticalDirection;
+
+  const AppTagsList({
     super.key,
     this.chosenTags,
     this.onDelete,

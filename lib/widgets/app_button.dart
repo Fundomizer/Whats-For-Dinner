@@ -6,7 +6,7 @@ import 'package:whatsfordinner/enums/widget_variants/app_button_variants.dart';
 class AppButton extends StatelessWidget {
   /// Variant for the App button.
   /// Defaults to
-  AppButtonVariants variant;
+  final AppButtonVariants variant;
   final Widget label;
   final VoidCallback? onPress;
   final double borderRadius;
