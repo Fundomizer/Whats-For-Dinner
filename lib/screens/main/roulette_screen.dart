@@ -52,7 +52,10 @@ class _RouletteScreenState extends State<RouletteScreen> {
                 children: [
                   Row(
                     children: [
-                      Text("Don't know what to cook? Try doing a roulette"),
+                      Text(
+                        "Don't know what to cook? Try doing a roulette",
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     ],
                   ),
                   Row(children: [tagSelector()]),
