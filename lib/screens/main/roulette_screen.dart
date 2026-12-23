@@ -23,7 +23,7 @@ class RouletteScreen extends StatefulWidget {
 class _RouletteScreenState extends State<RouletteScreen> {
   final RouletteViewmodel _viewModel = RouletteViewmodel();
   List<RecipePreview> _currentRecipes = [];
-  bool isSpinning = false;
+  ValueNotifier<bool> isSpinning = ValueNotifier(false);
   FlutterCarouselController carouselController = FlutterCarouselController();
 
   @override
@@ -84,11 +84,39 @@ class _RouletteScreenState extends State<RouletteScreen> {
                     ],
                   ),
                   Divider(height: 1),
-                  Container(
-                    margin: EdgeInsets.symmetric(horizontal: 50),
-                    child: recipeCarousel(),
+                  AppStreamBuilder<List<RecipePreview>>(
+                    stream: _viewModel.recipes,
+                    builder: (context, data) {
+                      _currentRecipes = data;
+                      return Column(
+                        children: [
+                          if (data.isEmpty)
+                            Text(
+                              "My oh my! No recipes found. Try adding more recipes or fixing your filters",
+                            )
+                          else
+                            Container(
+                              margin: EdgeInsets.symmetric(horizontal: 50),
+                              child: recipeCarousel(data),
+                            ),
+                          ValueListenableBuilder(
+                            valueListenable: isSpinning,
+                            builder: (context, value, child) => AppButton(
+                              variant: AppButtonVariants.filled,
+                              label: Text(
+                                isSpinning.value ? "Spinning..." : "Spin",
+                              ),
+                              onPress: (data.length > 1 && !isSpinning.value)
+                                  ? () async {
+                                      await onSpinPress(data);
+                                    }
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                  AppButton(label: Text("Spin"), onPress: onSpinPress),
                 ],
               ),
             ),
@@ -98,16 +126,13 @@ class _RouletteScreenState extends State<RouletteScreen> {
     );
   }
 
-  Future<void> onSpinPress() async {
-    if (_currentRecipes.length <= 1 || isSpinning) {
-      return;
-    }
-    final index = Random().nextInt(_currentRecipes.length);
-    isSpinning = true;
+  Future<void> onSpinPress(List<RecipePreview> recipes) async {
+    final index = Random().nextInt(recipes.length);
+    isSpinning.value = true;
     try {
       await handleSpinAnimation(index);
     } finally {
-      isSpinning = false;
+      isSpinning.value = false;
     }
   }
 
@@ -116,7 +141,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
 
     // Play around these settings
     int speedupSteps = 10;
-    int slowdownSteps = 15;
+    int slowdownSteps = 12;
     int extraRotations = 8;
 
     int recipeLength = _currentRecipes.length;
@@ -147,7 +172,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
 
     // Ending point where the carousel points to the designated recipe
     for (int i = 0; i < slowdownSteps; i++) {
-      final duration = 70 + (i * 90);
+      final duration = 70 + (i * 100);
       await carouselController.nextPage(
         duration: Duration(milliseconds: duration),
         curve: Curves.linear,
@@ -177,47 +202,33 @@ class _RouletteScreenState extends State<RouletteScreen> {
     );
   }
 
-  Widget recipeCarousel() {
-    return AppStreamBuilder<List<RecipePreview>>(
-      stream: _viewModel.recipes,
-      builder: (context, snapshot) {
-        final recipes = snapshot;
-        _currentRecipes = recipes;
-
-        if (_currentRecipes.isEmpty) {
-          return Text(
-            "My oh my! No recipes found. Try adding more recipes or fixing your filters",
-          );
-        }
-
-        final recipeCards = _currentRecipes.map((recipe) {
-          return Card(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                Padding(
-                  padding: EdgeInsetsGeometry.all(10),
-                  child: SizedBox.fromSize(
-                    size: Size(200, 200),
-                    child: AppImage(imageUri: recipe.imageUri),
-                  ),
-                ),
-                Text(recipe.name),
-              ],
+  Widget recipeCarousel(List<RecipePreview> recipes) {
+    final recipeCards = recipes.map((recipe) {
+      return Card(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            Padding(
+              padding: EdgeInsetsGeometry.all(10),
+              child: SizedBox.fromSize(
+                size: Size(200, 200),
+                child: AppImage(imageUri: recipe.imageUri),
+              ),
             ),
-          );
-        }).toList();
+            Text(recipe.name),
+          ],
+        ),
+      );
+    }).toList();
 
-        return FlutterCarousel(
-          controller: carouselController,
-          items: recipeCards,
-          infinite: true,
-          height: 300,
-          effect: CarouselEffect.enlarge(factor: 0.5),
-          viewportFraction: 0.5,
-        );
-      },
+    return FlutterCarousel(
+      controller: carouselController,
+      items: recipeCards,
+      infinite: true,
+      height: 300,
+      effect: CarouselEffect.enlarge(factor: 0.5),
+      viewportFraction: 0.5,
     );
   }
 }
