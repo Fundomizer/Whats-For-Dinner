@@ -222,13 +222,29 @@ class _RouletteScreenState extends State<RouletteScreen> {
       );
     }).toList();
 
-    return FlutterCarousel(
-      controller: carouselController,
-      items: recipeCards,
-      infinite: true,
-      height: 300,
-      effect: CarouselEffect.enlarge(factor: 0.5),
-      viewportFraction: 0.5,
+    return ShaderMask(
+      shaderCallback: (Rect bounds) {
+        return const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.transparent,
+            Colors.white,
+            Colors.white,
+            Colors.transparent,
+          ],
+          stops: [0.0, 0.20, 0.80, 1.0],
+        ).createShader(bounds);
+      },
+      blendMode: BlendMode.dstIn,
+      child: FlutterCarousel(
+        controller: carouselController,
+        items: recipeCards,
+        infinite: true,
+        height: 300,
+        effect: CarouselEffect.enlarge(factor: 0.5),
+        viewportFraction: 0.5,
+      ),
     );
   }
 }
