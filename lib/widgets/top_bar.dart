@@ -21,12 +21,15 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: horizontalPadding,
-          vertical: verticalPadding,
+      title: Semantics(
+        header: true,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: verticalPadding,
+          ),
+          child: Text(titleText, style: Theme.of(context).textTheme.titleLarge),
         ),
-        child: Text(titleText),
       ),
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(1.0),
