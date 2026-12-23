@@ -6,6 +6,7 @@ import 'package:whatsfordinner/services/image_services.dart';
 import 'package:whatsfordinner/services/local_services.dart';
 import 'package:whatsfordinner/services/online_recipes.dart';
 import 'package:whatsfordinner/services/seeding_services.dart';
+import 'package:whatsfordinner/style/theme.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -28,6 +29,9 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(routerConfig: AppRouter.router);
+    return MaterialApp.router(
+      routerConfig: AppRouter.router,
+      theme: AppTheme.lightTheme,
+    );
   }
 }
