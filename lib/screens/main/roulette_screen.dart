@@ -24,6 +24,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
   final RouletteViewmodel _viewModel = RouletteViewmodel();
   List<RecipePreview> _currentRecipes = [];
   ValueNotifier<bool> isSpinning = ValueNotifier(false);
+  ValueNotifier<bool> skipAnimation = ValueNotifier(false);
   FlutterCarouselController carouselController = FlutterCarouselController();
 
   @override
@@ -58,7 +59,32 @@ class _RouletteScreenState extends State<RouletteScreen> {
                       ),
                     ],
                   ),
-                  Row(children: [tagSelector()]),
+                  Row(
+                    spacing: 5,
+                    children: [
+                      tagSelector(),
+
+                      ValueListenableBuilder(
+                        valueListenable: skipAnimation,
+                        builder: (context, value, child) {
+                          return Row(
+                            spacing: 2,
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              Checkbox(
+                                value: skipAnimation.value,
+                                onChanged: (value) {
+                                  skipAnimation.value = value!;
+                                },
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Text("Skip animation"),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                   Row(
                     children: [
                       AppTagsList(
@@ -130,7 +156,11 @@ class _RouletteScreenState extends State<RouletteScreen> {
     final index = Random().nextInt(recipes.length);
     isSpinning.value = true;
     try {
-      await handleSpinAnimation(index);
+      if (skipAnimation.value) {
+        await handleSkipAnimation(index);
+      } else {
+        await handleSpinAnimation(index);
+      }
     } finally {
       isSpinning.value = false;
     }
@@ -180,23 +210,31 @@ class _RouletteScreenState extends State<RouletteScreen> {
     }
   }
 
+  Future<void> handleSkipAnimation(int targetIndex) async {
+    carouselController.jumpToPage(targetIndex);
+  }
+
   Widget tagSelector() {
     return AppStreamBuilder<List<Tag>>(
       stream: _viewModel.availableTags,
       builder: (context, snapshot) {
         final tags = snapshot;
-        return AppButton(
-          label: Text("Filters"),
-          icon: Icon(Icons.filter_list),
-          onPress: () {
-            final modal = TagsSelectorModal(
-              availableTags: tags,
-              onApply: _viewModel.loadChosenFilters,
-              currentTags: _viewModel.chosenFilters,
-            );
+        return Row(
+          children: [
+            AppButton(
+              label: Text("Filters"),
+              icon: Icon(Icons.filter_list),
+              onPress: () {
+                final modal = TagsSelectorModal(
+                  availableTags: tags,
+                  onApply: _viewModel.loadChosenFilters,
+                  currentTags: _viewModel.chosenFilters,
+                );
 
-            TagsSelectorModal.show(context, modal);
-          },
+                TagsSelectorModal.show(context, modal);
+              },
+            ),
+          ],
         );
       },
     );
