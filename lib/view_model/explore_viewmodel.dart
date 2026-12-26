@@ -8,9 +8,10 @@ import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class RecipeViewModel extends ChangeNotifier {
   List<RecipePreview> recipes = [];
-  Recipe recipe = Recipe(id: 0, name: '');
   String? errorMessage;
   bool isLoading;
+  ValueNotifier<bool> listView = ValueNotifier(true);
+
   final MealDBService _service = getIt<MealDBService>();
 
   RecipeViewModel({this.isLoading = false, this.errorMessage}) {
@@ -60,5 +61,9 @@ class RecipeViewModel extends ChangeNotifier {
 
     isLoading = false;
     notifyListeners();
+  }
+
+  void setView(Set<bool> view) {
+    listView.value = view.first;
   }
 }
