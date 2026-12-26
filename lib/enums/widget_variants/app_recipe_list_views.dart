@@ -1,1 +1,0 @@
-enum AppRecipeListViews { list, grid }

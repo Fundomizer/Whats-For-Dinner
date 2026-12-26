@@ -10,11 +10,12 @@ import 'package:whatsfordinner/services/local_services.dart';
 class CookbookViewmodel extends ChangeNotifier {
   String? errorMessage;
   bool isLoading;
+  ValueNotifier<bool> listView = ValueNotifier(true);
   final LocalServices _services = getIt<LocalServices>();
   final ImageServices _imageServices = getIt<ImageServices>();
 
   String searchQuery = '';
-  List<Tag>? chosenFilters;
+  List<Tag> chosenFilters = [];
 
   CookbookViewmodel({this.errorMessage, this.isLoading = false});
 
@@ -28,9 +29,8 @@ class CookbookViewmodel extends ChangeNotifier {
             recipe.name.toLowerCase().contains(searchQuery.toLowerCase());
 
         final matchesTags =
-            chosenFilters == null ||
-            chosenFilters!.isEmpty ||
-            chosenFilters!.every((filter) => recipe.tags!.contains(filter));
+            chosenFilters.isEmpty ||
+            chosenFilters.every((filter) => recipe.tags!.contains(filter));
 
         return matchesSearch && matchesTags;
       }).toList();
@@ -42,7 +42,6 @@ class CookbookViewmodel extends ChangeNotifier {
   Future<bool> deleteRecipe(int id) async {
     isLoading = true;
     errorMessage = null;
-    notifyListeners();
 
     try {
       // Delete image related to recipe first
@@ -61,7 +60,6 @@ class CookbookViewmodel extends ChangeNotifier {
       errorMessage = "Unhandled error: $e";
     } finally {
       isLoading = false;
-      notifyListeners();
     }
 
     return false;
@@ -69,6 +67,13 @@ class CookbookViewmodel extends ChangeNotifier {
 
   void loadChosenFilters(List<Tag> chosen) {
     chosenFilters = chosen;
-    notifyListeners();
+  }
+
+  void setView(Set<bool> view) {
+    listView.value = view.first;
+  }
+
+  void clearFilters() {
+    chosenFilters.clear();
   }
 }
