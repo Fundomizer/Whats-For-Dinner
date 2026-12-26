@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/view_model/recipe_form_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_image_picker.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
@@ -165,26 +166,11 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         spacing: 10,
         children: [
           tagSelector(),
-          Wrap(
-            spacing: 8,
-            runSpacing: 5,
-            children:
-                _viewModel.chosenTags
-                    ?.map(
-                      (tag) => Chip(
-                        label: Text(tag.name),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(25),
-                        ),
-                        onDeleted: () {
-                          setState(() {
-                            _viewModel.chosenTags!.remove(tag);
-                          });
-                        },
-                      ),
-                    )
-                    .toList() ??
-                [],
+          AppTagsList(
+            chosenTags: _viewModel.chosenTags,
+            onDelete: (tag) {
+              _viewModel.removeTag(tag);
+            },
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
+import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_image.dart';
 
 class RecipeList extends StatelessWidget {
@@ -24,20 +25,7 @@ class RecipeList extends StatelessWidget {
           leading: AppImage(imageUri: recipe.imageUri),
           title: Text(recipe.name),
           subtitle: (recipe.tags != null)
-              ? Wrap(
-                  spacing: 8,
-                  runSpacing: 5,
-                  children: recipe.tags!
-                      .map(
-                        (e) => Chip(
-                          label: Text(e.name),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(25),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                )
+              ? AppTagsList(chosenTags: recipe.tags)
               : null,
           onTap: (onRecipeTap == null) ? null : () => onRecipeTap!(recipe),
           trailing: (trailingBuilder != null) ? trailingBuilder!(recipe) : null,

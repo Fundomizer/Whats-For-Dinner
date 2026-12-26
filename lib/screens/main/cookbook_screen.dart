@@ -4,6 +4,7 @@ import 'package:whatsfordinner/enums/menu_item_values.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/view_model/cookbook_viewmodel.dart';
+import 'package:whatsfordinner/widgets/app_chips_list.dart';
 import 'package:whatsfordinner/widgets/app_searchbar.dart';
 import 'package:whatsfordinner/widgets/modals/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
@@ -82,35 +83,11 @@ class _CooksookScreenState extends State<CookbookScreen> {
                   horizontal: 20,
                   vertical: 10,
                 ),
-                child: Row(
-                  spacing: 15,
-                  children: [
-                    tagSelector(),
-                    Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 5,
-                        children:
-                            _viewModel.chosenFilters
-                                ?.map(
-                                  (tag) => Chip(
-                                    label: Text(tag.name),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadiusGeometry.circular(25),
-                                    ),
-                                    onDeleted: () {
-                                      setState(() {
-                                        _viewModel.chosenFilters!.remove(tag);
-                                      });
-                                    },
-                                  ),
-                                )
-                                .toList() ??
-                            [],
-                      ),
-                    ),
-                  ],
+                child: SizedBox.shrink(
+                  child: AppTagsList(
+                    chosenTags: _viewModel.chosenFilters,
+                    leading: tagSelector(),
+                  ),
                 ),
               ),
               Expanded(
