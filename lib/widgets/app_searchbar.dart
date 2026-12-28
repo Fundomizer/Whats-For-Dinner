@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:whatsfordinner/style/theme.dart';
 
 /// Handles the visuals of the application's search bar.
 ///
@@ -19,6 +20,10 @@ class AppSearchbar extends StatelessWidget {
   final Function(String)? onChange;
   final SearchController? controller;
 
+  final double borderRadius;
+  final double minHeight;
+  final double maxHeight;
+
   const AppSearchbar({
     super.key,
     this.leading = const Icon(Icons.search),
@@ -26,18 +31,36 @@ class AppSearchbar extends StatelessWidget {
     this.onSubmit,
     this.onChange,
     this.controller,
+    this.borderRadius = 10,
+    this.minHeight = 40,
+    this.maxHeight = 50,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SearchBar(
-      controller: controller,
-      leading: leading,
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
-      trailing: trailing,
-      shadowColor: WidgetStatePropertyAll(Colors.transparent),
-      onSubmitted: onSubmit,
-      onChanged: onChange,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight, maxHeight: maxHeight),
+      child: SearchBar(
+        controller: controller,
+        leading: leading,
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 20),
+        ),
+        trailing: trailing,
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        onSubmitted: onSubmit,
+        onChanged: onChange,
+
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        side: const WidgetStatePropertyAll(BorderSide(width: 0.5)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(borderRadius),
+          ),
+        ),
+        surfaceTintColor: WidgetStatePropertyAll(AppTheme.surface),
+      ),
     );
   }
 }
