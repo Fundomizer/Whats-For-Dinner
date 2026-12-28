@@ -40,20 +40,21 @@ class _CooksookScreenState extends State<CookbookScreen> {
         },
         child: Icon(Icons.add),
       ),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, child) {
-          return Padding(
-            padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: searchRowHeight,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      Expanded(
+      body: Padding(
+        padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
+        child: Column(
+          spacing: 8,
+          children: [
+            SizedBox(
+              height: searchRowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, child) {
+                      return Expanded(
                         child: SearchAnchor(
                           builder: (context, controller) {
                             return AppSearchbar(
@@ -81,39 +82,47 @@ class _CooksookScreenState extends State<CookbookScreen> {
                           },
                           suggestionsBuilder: (context, controller) => [],
                         ),
-                      ),
-                      tagSelector(),
-                      ValueListenableBuilder(
-                        valueListenable: _viewModel.listView,
-                        builder: (context, value, child) {
-                          return AppSegmentedButton<bool>(
-                            height: searchRowHeight,
-                            segments: [
-                              ButtonSegment(
-                                value: true,
-                                icon: Icon(Icons.list_alt_outlined),
-                              ),
-                              ButtonSegment(
-                                value: false,
-                                icon: Icon(Icons.grid_view),
-                              ),
-                            ],
-                            selected: <bool>{_viewModel.listView.value},
-                            onSelectionChanged: _viewModel.setView,
-                          );
-                        },
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                ),
 
-                if (_viewModel.chosenFilters.isNotEmpty)
-                  Row(
+                  tagSelector(),
+                  ValueListenableBuilder(
+                    valueListenable: _viewModel.listView,
+                    builder: (context, value, child) {
+                      return AppSegmentedButton<bool>(
+                        height: searchRowHeight,
+                        segments: [
+                          const ButtonSegment(
+                            value: true,
+                            icon: Icon(Icons.list_alt_outlined),
+                          ),
+                          const ButtonSegment(
+                            value: false,
+                            icon: Icon(Icons.grid_view),
+                          ),
+                        ],
+                        selected: <bool>{_viewModel.listView.value},
+                        onSelectionChanged: _viewModel.setView,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, child) {
+                if (_viewModel.chosenFilters.isNotEmpty) {
+                  return Row(
                     children: [
                       Column(
+                        spacing: 8,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Showing recipe's tagged with:"),
+                          const Divider(height: 1),
+                          const Text("Showing recipe's tagged with:"),
                           AppTagsList(
                             chosenTags: _viewModel.chosenFilters,
                             trailing: AppButton(
@@ -130,8 +139,19 @@ class _CooksookScreenState extends State<CookbookScreen> {
                         ],
                       ),
                     ],
-                  ),
-                Expanded(
+                  );
+                } else {
+                  return SizedBox.shrink();
+                }
+              },
+            ),
+
+            const Divider(height: 1),
+
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, child) {
+                return Expanded(
                   child: Center(
                     child: AppStreamBuilder(
                       stream: _viewModel.recipes,
@@ -160,11 +180,11 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       },
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
