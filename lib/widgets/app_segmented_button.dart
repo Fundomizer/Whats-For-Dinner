@@ -11,6 +11,7 @@ class AppSegmentedButton<T> extends StatelessWidget {
   final Icon? selectedIcon;
   final EdgeInsets? expandedInsets;
   final void Function(Set<T>)? onSelectionChanged;
+  final double height;
 
   const AppSegmentedButton({
     super.key,
@@ -24,12 +25,18 @@ class AppSegmentedButton<T> extends StatelessWidget {
     this.selectedIcon,
     this.expandedInsets,
     this.onSelectionChanged,
+    this.height = 34,
   });
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<T>(
       style: SegmentedButton.styleFrom(
+        alignment: Alignment.center,
+        visualDensity: VisualDensity(
+          vertical: ((height - 40) / 4).clamp(-4.0, 4.0),
+        ),
+
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(borderRadius),
         ),
