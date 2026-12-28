@@ -67,6 +67,7 @@ class CookbookViewmodel extends ChangeNotifier {
 
   void loadChosenFilters(List<Tag> chosen) {
     chosenFilters = chosen;
+    notifyListeners();
   }
 
   void setView(Set<bool> view) {
@@ -75,5 +76,6 @@ class CookbookViewmodel extends ChangeNotifier {
 
   void clearFilters() {
     chosenFilters.clear();
+    notifyListeners();
   }
 }

@@ -27,6 +27,7 @@ class CookbookScreen extends StatefulWidget {
 
 class _CooksookScreenState extends State<CookbookScreen> {
   final CookbookViewmodel _viewModel = CookbookViewmodel();
+  final double searchRowHeight = 50;
 
   @override
   Widget build(BuildContext context) {
@@ -42,19 +43,17 @@ class _CooksookScreenState extends State<CookbookScreen> {
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsetsGeometry.symmetric(horizontal: 20),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsetsGeometry.symmetric(
-                          horizontal: 20,
-                          vertical: 10,
-                        ),
+          return Padding(
+            padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: searchRowHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      Expanded(
                         child: SearchAnchor(
                           builder: (context, controller) {
                             return AppSearchbar(
@@ -83,37 +82,33 @@ class _CooksookScreenState extends State<CookbookScreen> {
                           suggestionsBuilder: (context, controller) => [],
                         ),
                       ),
-                    ),
-                    tagSelector(),
-                    ValueListenableBuilder(
-                      valueListenable: _viewModel.listView,
-                      builder: (context, value, child) {
-                        return AppSegmentedButton<bool>(
-                          segments: [
-                            ButtonSegment(
-                              value: true,
-                              icon: Icon(Icons.list_alt_outlined),
-                            ),
-                            ButtonSegment(
-                              value: false,
-                              icon: Icon(Icons.grid_view),
-                            ),
-                          ],
-                          selected: <bool>{_viewModel.listView.value},
-                          onSelectionChanged: _viewModel.setView,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              if (_viewModel.chosenFilters.isNotEmpty)
-                Padding(
-                  padding: EdgeInsetsGeometry.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
+                      tagSelector(),
+                      ValueListenableBuilder(
+                        valueListenable: _viewModel.listView,
+                        builder: (context, value, child) {
+                          return AppSegmentedButton<bool>(
+                            height: searchRowHeight,
+                            segments: [
+                              ButtonSegment(
+                                value: true,
+                                icon: Icon(Icons.list_alt_outlined),
+                              ),
+                              ButtonSegment(
+                                value: false,
+                                icon: Icon(Icons.grid_view),
+                              ),
+                            ],
+                            selected: <bool>{_viewModel.listView.value},
+                            onSelectionChanged: _viewModel.setView,
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  child: Row(
+                ),
+
+                if (_viewModel.chosenFilters.isNotEmpty)
+                  Row(
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,36 +131,38 @@ class _CooksookScreenState extends State<CookbookScreen> {
                       ),
                     ],
                   ),
-                ),
-              Expanded(
-                child: Center(
-                  child: AppStreamBuilder(
-                    stream: _viewModel.recipes,
-                    builder: (context, snapshot) {
-                      final recipes = snapshot;
-                      if (recipes.isEmpty) {
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset("lib/assets/icons/dog_empty.svg"),
-                            Text("Wow such empty. Create some recipes"),
-                          ],
-                        );
-                      }
+                Expanded(
+                  child: Center(
+                    child: AppStreamBuilder(
+                      stream: _viewModel.recipes,
+                      builder: (context, snapshot) {
+                        final recipes = snapshot;
+                        if (recipes.isEmpty) {
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                "lib/assets/icons/dog_empty.svg",
+                              ),
+                              Text("Wow such empty. Create some recipes"),
+                            ],
+                          );
+                        }
 
-                      return ValueListenableBuilder<bool>(
-                        valueListenable: _viewModel.listView,
-                        builder: (context, isListView, child) {
-                          return isListView
-                              ? listView(recipes)
-                              : gridView(recipes);
-                        },
-                      );
-                    },
+                        return ValueListenableBuilder<bool>(
+                          valueListenable: _viewModel.listView,
+                          builder: (context, isListView, child) {
+                            return isListView
+                                ? listView(recipes)
+                                : gridView(recipes);
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
