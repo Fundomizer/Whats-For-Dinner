@@ -61,22 +61,32 @@ class _CooksookScreenState extends State<CookbookScreen> {
                               controller: controller,
                               onSubmit: (searchQuery) {
                                 setState(() {
-                                  _viewModel.searchQuery = searchQuery;
+                                  _viewModel.searchQuery = searchQuery.trim();
                                 });
                               },
                               trailing: <Widget>[
-                                if (_viewModel.searchQuery.isNotEmpty)
-                                  IconButton(
-                                    onPressed: () {
-                                      if (controller.text.isNotEmpty) {
-                                        setState(() {
-                                          _viewModel.searchQuery = '';
-                                          controller.clear();
-                                        });
-                                      }
-                                    },
-                                    icon: Icon(Icons.close),
-                                  ),
+                                ValueListenableBuilder<TextEditingValue>(
+                                  valueListenable: controller,
+                                  builder: (context, value, child) {
+                                    if (value.text.isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    return IconButton(
+                                      onPressed: () {
+                                        controller.clear();
+                                        if (_viewModel.searchQuery
+                                            .trim()
+                                            .isNotEmpty) {
+                                          setState(() {
+                                            _viewModel.searchQuery = '';
+                                          });
+                                        }
+                                      },
+                                      icon: const Icon(Icons.close),
+                                    );
+                                  },
+                                ),
                               ],
                             );
                           },
@@ -203,8 +213,8 @@ class _CooksookScreenState extends State<CookbookScreen> {
 
         return AppButton(
           onPress: () => TagsSelectorModal.show(context, modal),
-          label: Text("Filters"),
-          icon: Icon(Icons.filter_list),
+          label: const Text("Filters"),
+          icon: const Icon(Icons.filter_list),
         );
       },
     );
