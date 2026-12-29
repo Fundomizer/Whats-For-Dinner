@@ -11,6 +11,7 @@ class RecipeViewModel extends ChangeNotifier {
   String? errorMessage;
   bool isLoading;
   ValueNotifier<bool> listView = ValueNotifier(true);
+  String searchQuery = '';
 
   final MealDBService _service = getIt<MealDBService>();
 
@@ -49,7 +50,9 @@ class RecipeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      recipeName = recipeName.trim();
+      recipeName = (recipeName.trim().isEmpty)
+          ? searchQuery.trim()
+          : recipeName.trim();
       recipes = await _service.fetchByName(recipeName);
     } on HttpException catch (_) {
       errorMessage =

@@ -19,6 +19,7 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   late final RecipeViewModel _viewModel;
+  final double searchRowHeight = 50;
 
   @override
   void initState() {
@@ -34,69 +35,84 @@ class _ExploreScreenState extends State<ExploreScreen> {
       body: Padding(
         padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
         child: Column(
+          spacing: 8,
           children: [
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: SearchAnchor(
-                    builder:
-                        (BuildContext context, SearchController controller) {
-                          return AppSearchbar(
-                            controller: controller,
-                            trailing: [
-                              if (controller.text.isNotEmpty)
-                                IconButton(
-                                  onPressed: () {
-                                    if (controller.text.isNotEmpty) {
-                                      setState(() {
-                                        controller.clear();
-                                        _viewModel.loadByCountry();
-                                      });
+            SizedBox(
+              height: searchRowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: SearchAnchor(
+                      builder:
+                          (BuildContext context, SearchController controller) {
+                            return AppSearchbar(
+                              controller: controller,
+                              trailing: [
+                                ValueListenableBuilder(
+                                  valueListenable: controller,
+                                  builder: (context, value, child) {
+                                    if (controller.text.isEmpty) {
+                                      return SizedBox.shrink();
                                     }
+                                    return IconButton(
+                                      onPressed: () {
+                                        if (controller.text.isNotEmpty) {
+                                          setState(() {
+                                            controller.clear();
+                                            _viewModel.loadByCountry();
+                                          });
+                                        }
+                                      },
+                                      icon: Icon(Icons.close),
+                                    );
                                   },
-                                  icon: Icon(Icons.close),
                                 ),
-                            ],
-                            onSubmit: (value) {
-                              value = value.trim();
-                              _viewModel.loadByName(recipeName: value);
-                            },
-                            onChange: (value) {
-                              value = value.trim();
-                              if (value.isEmpty) {
-                                _viewModel.loadByCountry();
-                              }
-                            },
-                          );
-                        },
-                    suggestionsBuilder:
-                        (BuildContext context, SearchController controller) {
-                          return []; // TODO Add in a way to get the recent searches
-                        },
+                              ],
+                              onSubmit: (value) {
+                                _viewModel.searchQuery = value.trim();
+                                if (_viewModel.searchQuery.isNotEmpty) {
+                                  _viewModel.loadByName(
+                                    recipeName: _viewModel.searchQuery,
+                                  );
+                                } else {
+                                  _viewModel.loadByCountry();
+                                }
+                              },
+                            );
+                          },
+                      suggestionsBuilder:
+                          (BuildContext context, SearchController controller) {
+                            return []; // TODO Add in a way to get the recent searches
+                          },
+                    ),
                   ),
-                ),
-                ValueListenableBuilder(
-                  valueListenable: _viewModel.listView,
-                  builder: (context, value, child) {
-                    return AppSegmentedButton<bool>(
-                      segments: [
-                        ButtonSegment(
-                          value: true,
-                          icon: Icon(Icons.list_alt_outlined),
-                        ),
-                        ButtonSegment(
-                          value: false,
-                          icon: Icon(Icons.grid_view),
-                        ),
-                      ],
-                      selected: <bool>{_viewModel.listView.value},
-                      onSelectionChanged: _viewModel.setView,
-                    );
-                  },
-                ),
-              ],
+                  ValueListenableBuilder(
+                    valueListenable: _viewModel.listView,
+                    builder: (context, value, child) {
+                      return AppSegmentedButton<bool>(
+                        height: searchRowHeight,
+                        segments: [
+                          ButtonSegment(
+                            value: true,
+                            icon: Icon(Icons.list_alt_outlined),
+                          ),
+                          ButtonSegment(
+                            value: false,
+                            icon: Icon(Icons.grid_view),
+                          ),
+                        ],
+                        selected: <bool>{_viewModel.listView.value},
+                        onSelectionChanged: _viewModel.setView,
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
+
+            const Divider(height: 1),
 
             Expanded(
               child: Center(
