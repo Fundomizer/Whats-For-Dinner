@@ -12,6 +12,7 @@ import 'package:whatsfordinner/widgets/app_image.dart';
 import 'package:whatsfordinner/widgets/app_streambuilder.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
+import 'package:whatsfordinner/style/theme.dart';
 
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
@@ -37,57 +38,53 @@ class _RouletteScreenState extends State<RouletteScreen> {
     return Scaffold(
       appBar: TopBar(titleText: "Random Recipe"),
 
-      body: ListenableBuilder(
-        listenable: _viewModel,
-
-        builder: (context, child) {
-          return SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsetsGeometry.symmetric(
-                vertical: 10,
-                horizontal: 20,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: 8,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsetsGeometry.symmetric(vertical: 10, horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: 8,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        "Don't know what to cook? Try doing a roulette",
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ],
+                  Text(
+                    "Don't know what to cook? Try doing a roulette",
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  Row(
-                    spacing: 5,
-                    children: [
-                      tagSelector(),
+                ],
+              ),
+              Row(
+                spacing: 5,
+                children: [
+                  tagSelector(),
 
-                      ValueListenableBuilder(
-                        valueListenable: skipAnimation,
-                        builder: (context, value, child) {
-                          return Row(
-                            spacing: 2,
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Checkbox(
-                                value: skipAnimation.value,
-                                onChanged: (value) {
-                                  skipAnimation.value = value!;
-                                },
-                                visualDensity: VisualDensity.compact,
-                              ),
-                              Text("Skip animation"),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+                  ValueListenableBuilder(
+                    valueListenable: skipAnimation,
+                    builder: (context, value, child) {
+                      return Row(
+                        spacing: 2,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Checkbox(
+                            value: skipAnimation.value,
+                            onChanged: (value) {
+                              skipAnimation.value = value!;
+                            },
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          Text("Skip animation"),
+                        ],
+                      );
+                    },
                   ),
-                  Row(
-                    children: [
-                      AppTagsList(
+                ],
+              ),
+              Row(
+                children: [
+                  ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, child) {
+                      return AppTagsList(
                         wrapCrossAlignment: WrapCrossAlignment.center,
                         chosenTags: _viewModel.chosenFilters,
                         onDelete: _viewModel.removeFilter,
@@ -106,15 +103,21 @@ class _RouletteScreenState extends State<RouletteScreen> {
                                 variant: AppButtonVariants.shapeless,
                               )
                             : null,
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                  Divider(height: 1),
-                  AppStreamBuilder<List<RecipePreview>>(
+                ],
+              ),
+              Divider(height: 1),
+              ListenableBuilder(
+                listenable: _viewModel,
+                builder: (context, child) {
+                  return AppStreamBuilder<List<RecipePreview>>(
                     stream: _viewModel.recipes,
                     builder: (context, data) {
                       _currentRecipes = data;
                       return Column(
+                        spacing: 10,
                         children: [
                           if (data.isEmpty)
                             Text(
@@ -122,7 +125,7 @@ class _RouletteScreenState extends State<RouletteScreen> {
                             )
                           else
                             Container(
-                              margin: EdgeInsets.symmetric(horizontal: 50),
+                              margin: EdgeInsets.symmetric(horizontal: 100),
                               child: recipeCarousel(data),
                             ),
                           ValueListenableBuilder(
@@ -142,12 +145,12 @@ class _RouletteScreenState extends State<RouletteScreen> {
                         ],
                       );
                     },
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
