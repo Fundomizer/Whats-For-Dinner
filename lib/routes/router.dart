@@ -109,6 +109,16 @@ class AppRouter {
                 builder: (context, state) {
                   return RouletteScreen();
                 },
+                routes: [
+                  GoRoute(
+                    path: "recipe/:id",
+                    builder: (context, state) {
+                      final int id = int.parse(state.pathParameters["id"]!);
+                      final RecipeSource source = state.extra as RecipeSource;
+                      return RecipeDetailsScreen(recipeId: id, source: source);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
