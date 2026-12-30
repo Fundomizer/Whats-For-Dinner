@@ -27,8 +27,14 @@ class RecipeList extends StatelessWidget {
         return ListTile(
           leading: Container(
             decoration: BoxDecoration(
-              border: BoxBorder.all(width: 1),
               borderRadius: BorderRadius.all(Radius.circular(3)),
+              boxShadow: [
+                // Will act as outlines cuz the clip behaviour clips out the border too for some reason
+                BoxShadow(offset: Offset(0, 1)),
+                BoxShadow(offset: Offset(0, -1)),
+                BoxShadow(offset: Offset(1, 0)),
+                BoxShadow(offset: Offset(-1, 0)),
+              ],
             ),
             clipBehavior: Clip.antiAlias,
             child: SizedBox.square(
