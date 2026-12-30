@@ -5,8 +5,8 @@ import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/style/typography.dart';
 import 'package:whatsfordinner/view_model/recipe_details_viewmodel.dart';
-import 'package:whatsfordinner/widgets/app_chips_list.dart';
-import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_chips_list.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image.dart';
 import 'package:whatsfordinner/widgets/modals/confirmation_dialog.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 

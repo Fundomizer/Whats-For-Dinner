@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/style/typography.dart';
-import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image.dart';
 
 class RecipeList extends StatelessWidget {
   final List<dynamic> recipes;

@@ -10,10 +10,10 @@ import 'package:whatsfordinner/enums/widget_variants/app_button_variants.dart';
 import 'package:whatsfordinner/routes/router.dart';
 import 'package:whatsfordinner/style/theme.dart';
 import 'package:whatsfordinner/view_model/roulette_viewmodel.dart';
-import 'package:whatsfordinner/widgets/app_button.dart';
-import 'package:whatsfordinner/widgets/app_chips_list.dart';
-import 'package:whatsfordinner/widgets/app_image.dart';
-import 'package:whatsfordinner/widgets/app_streambuilder.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_button.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_chips_list.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_streambuilder.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 

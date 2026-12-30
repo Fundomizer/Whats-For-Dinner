@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
-import 'package:whatsfordinner/widgets/app_image.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image.dart';
 
 // TODO Make this adapt to different screen sizes later on
 //  Cards will overflow if the window screen decreases width
