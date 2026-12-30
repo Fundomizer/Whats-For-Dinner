@@ -42,18 +42,28 @@ class RecipeGridView extends StatelessWidget {
                 spacing: 8,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: 1.0,
-                    child: SizedBox.expand(
-                      child: AppImage(imageUri: recipe.imageUri),
+                  Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(blurStyle: BlurStyle.outer, blurRadius: 5),
+                      ],
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                    ),
+                    child: AspectRatio(
+                      aspectRatio: 1.0,
+                      child: SizedBox.expand(
+                        child: AppImage(imageUri: recipe.imageUri),
+                      ),
                     ),
                   ),
+
                   Row(
                     children: [
                       Expanded(
                         child: Text(
                           recipe.name,
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

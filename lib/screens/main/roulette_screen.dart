@@ -243,19 +243,28 @@ class _RouletteScreenState extends State<RouletteScreen> {
   Widget recipeCarousel(List<RecipePreview> recipes) {
     final recipeCards = recipes.map((recipe) {
       return Card(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            Padding(
-              padding: EdgeInsetsGeometry.all(10),
-              child: SizedBox.fromSize(
-                size: Size(200, 200),
-                child: AppImage(imageUri: recipe.imageUri),
+        child: Padding(
+          padding: EdgeInsetsGeometry.symmetric(vertical: 15, horizontal: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(blurStyle: BlurStyle.outer, blurRadius: 5),
+                  ],
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                ),
+                child: SizedBox.square(
+                  dimension: 200,
+                  child: AppImage(imageUri: recipe.imageUri),
+                ),
               ),
-            ),
-            Text(recipe.name),
-          ],
+              Text(recipe.name, style: TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
         ),
       );
     }).toList();
@@ -279,9 +288,21 @@ class _RouletteScreenState extends State<RouletteScreen> {
         controller: carouselController,
         items: recipeCards,
         infinite: true,
-        height: 300,
+        height: 360,
         effect: CarouselEffect.enlarge(factor: 0.5),
         viewportFraction: 0.5,
+        indicator: const CarouselIndicator(
+          margin: EdgeInsetsGeometry.directional(top: 20),
+          painter: CircularSlideIndicator(
+            style: SlideIndicatorStyle(
+              animated: true,
+              activeColor: AppTheme.primary,
+              borderColor: Color.fromARGB(80, 0, 0, 0),
+              borderWidth: 1,
+              inactiveColor: AppTheme.tertiary,
+            ),
+          ),
+        ),
       ),
     );
   }
