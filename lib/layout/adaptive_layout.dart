@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:whatsfordinner/style/typography.dart';
 import 'package:whatsfordinner/widgets/sidebar.dart';
+import 'package:whatsfordinner/style/theme.dart';
 
 class AdaptiveLayout extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -12,19 +14,21 @@ class AdaptiveLayout extends StatefulWidget {
 
 class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   final List<NavigationRailDestination> _navigationButtons = [
-    // TODO change icons later on to the more appropriate ones
-    NavigationRailDestination(icon: Icon(Icons.book), label: Text("Cookbook")),
+    NavigationRailDestination(
+      icon: Icon(Icons.book),
+      label: const Text("Cookbook"),
+    ),
     NavigationRailDestination(
       icon: Icon(Icons.explore),
-      label: Text("Explore"),
+      label: const Text("Explore"),
     ),
     NavigationRailDestination(
       icon: Icon(Icons.shuffle),
-      label: Text("Roulette"),
+      label: const Text("Roulette"),
     ),
     NavigationRailDestination(
       icon: Icon(Icons.settings),
-      label: Text("Settings"),
+      label: const Text("Settings"),
     ),
   ];
 
@@ -40,10 +44,16 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
           mainAxisSize: MainAxisSize.max,
           children: [
             Sidebar(
+              backgroundColor: AppTheme.primary,
               selectedIndex: widget.navigationShell.currentIndex,
               onDestinationSelected: onNavigationSelect,
               navigationDestinations: _navigationButtons,
-              labelType: NavigationRailLabelType.none,
+              labelType: NavigationRailLabelType.all,
+              unselectedIconTheme: const IconThemeData(color: Colors.white),
+              selectedLabelTextStyle: const TextStyle(color: Colors.white)
+                  .merge(AppTypography.labelSmall),
+              unselectedLabelTextStyle: const TextStyle(color: Colors.black)
+                  .merge(AppTypography.labelSmall),
             ),
             VerticalDivider(thickness: 1, width: 1),
             Expanded(child: widget.navigationShell),
