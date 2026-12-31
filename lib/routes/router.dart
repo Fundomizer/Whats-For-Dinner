@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/enums/recipe_form_mode.dart';
 import 'package:whatsfordinner/enums/recipe_source.dart';
-import 'package:whatsfordinner/layout/adaptive_layout.dart';
+import 'package:whatsfordinner/layout/desktop_layout.dart';
 import 'package:whatsfordinner/screens/main/cookbook_screen.dart';
 import 'package:whatsfordinner/screens/main/explore_screen.dart';
 import 'package:whatsfordinner/screens/main/roulette_screen.dart';

@@ -4,31 +4,31 @@ import 'package:whatsfordinner/style/typography.dart';
 import 'package:whatsfordinner/widgets/sidebar.dart';
 import 'package:whatsfordinner/style/theme.dart';
 
-class AdaptiveLayout extends StatefulWidget {
+class DesktopLayout extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
-  const AdaptiveLayout({super.key, required this.navigationShell});
+  const DesktopLayout({super.key, required this.navigationShell});
 
   @override
-  State<AdaptiveLayout> createState() => _AdaptiveLayoutState();
+  State<DesktopLayout> createState() => _DesktopLayoutState();
 }
 
-class _AdaptiveLayoutState extends State<AdaptiveLayout> {
+class _DesktopLayoutState extends State<DesktopLayout> {
   final List<NavigationRailDestination> _navigationButtons = [
-    NavigationRailDestination(
+    const NavigationRailDestination(
       icon: Icon(Icons.book),
-      label: const Text("Cookbook"),
+      label: Text("Cookbook"),
     ),
-    NavigationRailDestination(
+    const NavigationRailDestination(
       icon: Icon(Icons.explore),
-      label: const Text("Explore"),
+      label: Text("Explore"),
     ),
-    NavigationRailDestination(
+    const NavigationRailDestination(
       icon: Icon(Icons.shuffle),
-      label: const Text("Roulette"),
+      label: Text("Roulette"),
     ),
-    NavigationRailDestination(
+    const NavigationRailDestination(
       icon: Icon(Icons.settings),
-      label: const Text("Settings"),
+      label: Text("Settings"),
     ),
   ];
 
