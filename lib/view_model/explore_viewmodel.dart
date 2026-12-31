@@ -8,9 +8,11 @@ import 'package:whatsfordinner/enums/recipe_tags.dart';
 
 class RecipeViewModel extends ChangeNotifier {
   List<RecipePreview> recipes = [];
-  Recipe recipe = Recipe(id: 0, name: '');
   String? errorMessage;
   bool isLoading;
+  ValueNotifier<bool> listView = ValueNotifier(true);
+  String searchQuery = '';
+
   final MealDBService _service = getIt<MealDBService>();
 
   RecipeViewModel({this.isLoading = false, this.errorMessage}) {
@@ -48,7 +50,9 @@ class RecipeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      recipeName = recipeName.trim();
+      recipeName = (recipeName.trim().isEmpty)
+          ? searchQuery.trim()
+          : recipeName.trim();
       recipes = await _service.fetchByName(recipeName);
     } on HttpException catch (_) {
       errorMessage =
@@ -60,5 +64,9 @@ class RecipeViewModel extends ChangeNotifier {
 
     isLoading = false;
     notifyListeners();
+  }
+
+  void setView(Set<bool> view) {
+    listView.value = view.first;
   }
 }

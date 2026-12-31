@@ -23,7 +23,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.borderRadius = 10,
     this.variant = AppButtonVariants.outlined,
-    this.padding = const EdgeInsets.symmetric(vertical: 3, horizontal: 7),
+    this.padding = const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
     this.style,
   });
 

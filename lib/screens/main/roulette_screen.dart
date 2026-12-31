@@ -2,14 +2,18 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/data/models/tag.dart';
+import 'package:whatsfordinner/enums/recipe_source.dart';
 import 'package:whatsfordinner/enums/widget_variants/app_button_variants.dart';
+import 'package:whatsfordinner/routes/router.dart';
+import 'package:whatsfordinner/style/theme.dart';
 import 'package:whatsfordinner/view_model/roulette_viewmodel.dart';
-import 'package:whatsfordinner/widgets/app_button.dart';
-import 'package:whatsfordinner/widgets/app_chips_list.dart';
-import 'package:whatsfordinner/widgets/app_image.dart';
-import 'package:whatsfordinner/widgets/app_streambuilder.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_button.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_chips_list.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_streambuilder.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
 
@@ -37,57 +41,53 @@ class _RouletteScreenState extends State<RouletteScreen> {
     return Scaffold(
       appBar: TopBar(titleText: "Random Recipe"),
 
-      body: ListenableBuilder(
-        listenable: _viewModel,
-
-        builder: (context, child) {
-          return SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsetsGeometry.symmetric(
-                vertical: 10,
-                horizontal: 20,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: 8,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsetsGeometry.symmetric(vertical: 10, horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: 8,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        "Don't know what to cook? Try doing a roulette",
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ],
+                  Text(
+                    "Don't know what to cook? Try doing a roulette",
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  Row(
-                    spacing: 5,
-                    children: [
-                      tagSelector(),
+                ],
+              ),
+              Row(
+                spacing: 5,
+                children: [
+                  tagSelector(),
 
-                      ValueListenableBuilder(
-                        valueListenable: skipAnimation,
-                        builder: (context, value, child) {
-                          return Row(
-                            spacing: 2,
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Checkbox(
-                                value: skipAnimation.value,
-                                onChanged: (value) {
-                                  skipAnimation.value = value!;
-                                },
-                                visualDensity: VisualDensity.compact,
-                              ),
-                              Text("Skip animation"),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+                  ValueListenableBuilder(
+                    valueListenable: skipAnimation,
+                    builder: (context, value, child) {
+                      return Row(
+                        spacing: 2,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Checkbox(
+                            value: skipAnimation.value,
+                            onChanged: (value) {
+                              skipAnimation.value = value!;
+                            },
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          Text("Skip animation"),
+                        ],
+                      );
+                    },
                   ),
-                  Row(
-                    children: [
-                      AppTagsList(
+                ],
+              ),
+              Row(
+                children: [
+                  ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, child) {
+                      return AppTagsList(
                         wrapCrossAlignment: WrapCrossAlignment.center,
                         chosenTags: _viewModel.chosenFilters,
                         onDelete: _viewModel.removeFilter,
@@ -106,15 +106,21 @@ class _RouletteScreenState extends State<RouletteScreen> {
                                 variant: AppButtonVariants.shapeless,
                               )
                             : null,
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                  Divider(height: 1),
-                  AppStreamBuilder<List<RecipePreview>>(
+                ],
+              ),
+              Divider(height: 1),
+              ListenableBuilder(
+                listenable: _viewModel,
+                builder: (context, child) {
+                  return AppStreamBuilder<List<RecipePreview>>(
                     stream: _viewModel.recipes,
                     builder: (context, data) {
                       _currentRecipes = data;
                       return Column(
+                        spacing: 10,
                         children: [
                           if (data.isEmpty)
                             Text(
@@ -122,8 +128,8 @@ class _RouletteScreenState extends State<RouletteScreen> {
                             )
                           else
                             Container(
-                              margin: EdgeInsets.symmetric(horizontal: 50),
-                              child: recipeCarousel(data),
+                              margin: EdgeInsets.symmetric(horizontal: 100),
+                              child: recipeCarousel(data, context),
                             ),
                           ValueListenableBuilder(
                             valueListenable: isSpinning,
@@ -142,12 +148,12 @@ class _RouletteScreenState extends State<RouletteScreen> {
                         ],
                       );
                     },
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -240,22 +246,44 @@ class _RouletteScreenState extends State<RouletteScreen> {
     );
   }
 
-  Widget recipeCarousel(List<RecipePreview> recipes) {
+  Widget recipeCarousel(List<RecipePreview> recipes, BuildContext context) {
     final recipeCards = recipes.map((recipe) {
       return Card(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            Padding(
-              padding: EdgeInsetsGeometry.all(10),
-              child: SizedBox.fromSize(
-                size: Size(200, 200),
-                child: AppImage(imageUri: recipe.imageUri),
-              ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          mouseCursor: SystemMouseCursors.click,
+          onTap: () {
+            context.push(
+              "${Routes.rouletteScreen.path}/recipe/${recipe.id}",
+              extra: RecipeSource.local,
+            );
+          },
+          child: Padding(
+            padding: EdgeInsetsGeometry.symmetric(vertical: 15, horizontal: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(blurStyle: BlurStyle.outer, blurRadius: 5),
+                    ],
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 200,
+                    child: AppImage(imageUri: recipe.imageUri),
+                  ),
+                ),
+                Text(
+                  recipe.name,
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
-            Text(recipe.name),
-          ],
+          ),
         ),
       );
     }).toList();
@@ -279,9 +307,21 @@ class _RouletteScreenState extends State<RouletteScreen> {
         controller: carouselController,
         items: recipeCards,
         infinite: true,
-        height: 300,
+        height: 360,
         effect: CarouselEffect.enlarge(factor: 0.5),
         viewportFraction: 0.5,
+        indicator: const CarouselIndicator(
+          margin: EdgeInsetsGeometry.directional(top: 20),
+          painter: CircularSlideIndicator(
+            style: SlideIndicatorStyle(
+              animated: true,
+              activeColor: AppTheme.primary,
+              borderColor: Color.fromARGB(80, 0, 0, 0),
+              borderWidth: 1,
+              inactiveColor: AppTheme.tertiary,
+            ),
+          ),
+        ),
       ),
     );
   }
