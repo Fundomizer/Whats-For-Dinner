@@ -1,10 +1,10 @@
 name: whatsfordinner
-description: "A new Flutter project."
+description: "A simple cookbook application made in Flutter."
 publish_to: "none"
-version: 0.1.0+1
+version: 0.1.0
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.4
 
 dependencies:
   chips_choice: ^3.0.1

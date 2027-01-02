@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whatsfordinner/data/models/recipe.dart';
 import 'package:whatsfordinner/enums/recipe_form_mode.dart';
+import 'package:whatsfordinner/enums/widget_variants/app_button_variants.dart';
 import 'package:whatsfordinner/view_model/recipe_form_viewmodel.dart';
-import 'package:whatsfordinner/widgets/wrappers/app_chips_list.dart';
-import 'package:whatsfordinner/widgets/wrappers/app_image_picker.dart';
 import 'package:whatsfordinner/widgets/modals/tags_selector_modal.dart';
 import 'package:whatsfordinner/widgets/top_bar.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_button.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_chips_list.dart';
+import 'package:whatsfordinner/widgets/wrappers/app_image_picker.dart';
 
 class RecipeFormScreen extends StatefulWidget {
   final RecipeFormMode _mode;
@@ -162,18 +164,21 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         },
       ),
 
-      Row(
-        spacing: 10,
-        children: [
-          tagSelector(),
-          AppTagsList(
-            chosenTags: _viewModel.chosenTags,
-            onDelete: (tag) {
-              _viewModel.removeTag(tag);
-            },
-          ),
-        ],
+      Divider(height: 1),
+
+      Row(spacing: 8, children: [Text("Tags:"), tagSelector()]),
+      SizedBox(
+        width: double.infinity,
+        child: AppTagsList(
+          direction: Axis.horizontal,
+          chosenTags: _viewModel.chosenTags,
+          onDelete: (tag) {
+            _viewModel.removeTag(tag);
+          },
+        ),
       ),
+
+      Divider(height: 1),
 
       TextFormField(
         decoration: InputDecoration(
@@ -207,6 +212,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     final existingImage = _viewModel.existingImageUrl;
 
     return Column(
+      spacing: 8,
       children: [
         SizedBox.square(
           dimension: 250,
@@ -232,13 +238,15 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TextButton(
-              onPressed: _viewModel.selectRecipeImage,
-              child: Text("Change image"),
+            AppButton(
+              variant: AppButtonVariants.outlined,
+              onPress: _viewModel.selectRecipeImage,
+              label: Text("Change image"),
             ),
-            IconButton(
-              onPressed: _viewModel.clearSelectedImage,
-              icon: Icon(Icons.delete),
+            AppButton(
+              variant: AppButtonVariants.shapeless,
+              onPress: _viewModel.clearSelectedImage,
+              label: Icon(Icons.delete),
             ),
           ],
         ),
@@ -273,9 +281,9 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
           currentTags: _viewModel.chosenTags,
         );
 
-        return FilledButton(
-          onPressed: () => TagsSelectorModal.show(context, modal),
-          child: Text("Choose tags"),
+        return AppButton(
+          onPress: () => TagsSelectorModal.show(context, modal),
+          label: Text("Add"),
         );
       },
     );

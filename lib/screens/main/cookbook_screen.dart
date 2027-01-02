@@ -27,8 +27,6 @@ class CookbookScreen extends StatefulWidget {
 
 class _CooksookScreenState extends State<CookbookScreen> {
   final CookbookViewmodel _viewModel = CookbookViewmodel();
-  final double searchRowHeight = 50;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,80 +43,45 @@ class _CooksookScreenState extends State<CookbookScreen> {
         child: Column(
           spacing: 8,
           children: [
-            SizedBox(
-              height: searchRowHeight,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  ListenableBuilder(
-                    listenable: _viewModel,
-                    builder: (context, child) {
-                      return Expanded(
-                        child: SearchAnchor(
-                          builder: (context, controller) {
-                            return AppSearchbar(
-                              controller: controller,
-                              onSubmit: (searchQuery) {
-                                setState(() {
-                                  _viewModel.searchQuery = searchQuery.trim();
-                                });
-                              },
-                              trailing: <Widget>[
-                                ValueListenableBuilder<TextEditingValue>(
-                                  valueListenable: controller,
-                                  builder: (context, value, child) {
-                                    if (value.text.isEmpty) {
-                                      return const SizedBox.shrink();
-                                    }
-
-                                    return IconButton(
-                                      onPressed: () {
-                                        controller.clear();
-                                        if (_viewModel.searchQuery
-                                            .trim()
-                                            .isNotEmpty) {
-                                          setState(() {
-                                            _viewModel.searchQuery = '';
-                                          });
-                                        }
-                                      },
-                                      icon: const Icon(Icons.close),
-                                    );
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                          suggestionsBuilder: (context, controller) => [],
-                        ),
-                      );
-                    },
-                  ),
-
-                  tagSelector(),
-                  ValueListenableBuilder(
-                    valueListenable: _viewModel.listView,
-                    builder: (context, value, child) {
-                      return AppSegmentedButton<bool>(
-                        height: searchRowHeight,
-                        segments: [
-                          const ButtonSegment(
-                            value: true,
-                            icon: Icon(Icons.list_alt_outlined),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Column(
+                  spacing: 8,
+                  children: [
+                    SizedBox(
+                      height: 50,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          ListenableBuilder(
+                            listenable: _viewModel,
+                            builder: (context, child) {
+                              return Expanded(child: searchBar());
+                            },
                           ),
-                          const ButtonSegment(
-                            value: false,
-                            icon: Icon(Icons.grid_view),
-                          ),
+                          if (constraints.maxWidth > 600) ...[
+                            tagSelector(),
+                            switchView(VisualDensity(vertical: 2)),
+                          ],
                         ],
-                        selected: <bool>{_viewModel.listView.value},
-                        onSelectionChanged: _viewModel.setView,
-                      );
-                    },
-                  ),
-                ],
-              ),
+                      ),
+                    ),
+                    if (constraints.maxWidth <= 600)
+                      SizedBox(
+                        height: 40,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 8,
+                          children: [
+                            tagSelector(),
+                            switchView(VisualDensity(vertical: 0)),
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
 
             ListenableBuilder(
@@ -135,6 +98,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                           const Text("Showing recipe's tagged with:"),
                           AppTagsList(
                             chosenTags: _viewModel.chosenFilters,
+                            onDelete: _viewModel.removeFilter,
                             trailing: AppButton(
                               variant: AppButtonVariants.shapeless,
                               label: Text(
@@ -215,6 +179,65 @@ class _CooksookScreenState extends State<CookbookScreen> {
           onPress: () => TagsSelectorModal.show(context, modal),
           label: const Text("Filters"),
           icon: const Icon(Icons.filter_list),
+        );
+      },
+    );
+  }
+
+  Widget searchBar() {
+    return SearchAnchor(
+      builder: (context, controller) {
+        return AppSearchbar(
+          controller: controller,
+          onSubmit: (searchQuery) {
+            setState(() {
+              _viewModel.searchQuery = searchQuery.trim();
+            });
+          },
+          trailing: <Widget>[
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, child) {
+                if (value.text.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return IconButton(
+                  onPressed: () {
+                    controller.clear();
+                    if (_viewModel.searchQuery.trim().isNotEmpty) {
+                      setState(() {
+                        _viewModel.searchQuery = '';
+                      });
+                    }
+                  },
+                  icon: const Icon(Icons.close),
+                );
+              },
+            ),
+          ],
+        );
+      },
+      suggestionsBuilder: (context, controller) => [],
+    );
+  }
+
+  Widget switchView(VisualDensity height) {
+    return ValueListenableBuilder(
+      valueListenable: _viewModel.listView,
+      builder: (context, value, child) {
+        return AppSegmentedButton<bool>(
+          visualDensity: height,
+          expandedInsets: null,
+          segments: [
+            const ButtonSegment(
+              value: true,
+              icon: Icon(Icons.list_alt_outlined),
+            ),
+            const ButtonSegment(value: false, icon: Icon(Icons.grid_view)),
+          ],
+          selected: <bool>{_viewModel.listView.value},
+          onSelectionChanged: _viewModel.setView,
         );
       },
     );

@@ -163,5 +163,6 @@ class RecipeFormViewmodel extends ChangeNotifier {
 
   void removeTag(Tag tag) {
     if (chosenTags != null) chosenTags!.remove(tag);
+    notifyListeners();
   }
 }

@@ -19,7 +19,6 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   late final RecipeViewModel _viewModel;
-  final double searchRowHeight = 50;
 
   @override
   void initState() {
@@ -38,7 +37,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           spacing: 8,
           children: [
             SizedBox(
-              height: searchRowHeight,
+              height: 50,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -92,7 +91,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     valueListenable: _viewModel.listView,
                     builder: (context, value, child) {
                       return AppSegmentedButton<bool>(
-                        height: searchRowHeight,
                         segments: [
                           ButtonSegment(
                             value: true,

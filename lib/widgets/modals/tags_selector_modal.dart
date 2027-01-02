@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:modals/modals.dart';
 import 'package:whatsfordinner/data/models/tag.dart';
 import 'package:whatsfordinner/enums/recipe_tags.dart';
+import 'package:whatsfordinner/style/theme.dart';
 
 class TagsSelectorModal extends StatefulWidget {
   final List<Tag> availableTags;
@@ -92,6 +93,8 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
                         ),
                         children: [
                           ChipsChoice<Tag>.multiple(
+                            wrapped: true,
+                            choiceCheckmark: true,
                             value: selectedTags
                                 .where((tag) => tag.type == type)
                                 .toList(),
@@ -103,20 +106,22 @@ class _TagsSelectorModalState extends State<TagsSelectorModal> {
                                 selectedTags.addAll(value);
                               });
                             },
-                            wrapped: true,
-                            choiceLabelBuilder: (item, i) {
-                              return Text(
-                                item.label,
-                                style: TextStyle(color: Colors.black),
-                              );
-                            },
                             choiceStyle: C2ChipStyle.outlined(
-                              color: typeColors[2],
+                              color: AppTheme.primary,
                               borderRadius: BorderRadiusGeometry.circular(25),
                               borderWidth: 2,
-                              selectedStyle: C2ChipStyle.filled(
-                                color: typeColors[2],
-                                foregroundColor: Color.fromRGBO(83, 20, 255, 0),
+                              selectedStyle: C2ChipStyle.outlined(
+                                color: AppTheme.primary,
+                                checkmarkColor: AppTheme.primary,
+                                checkmarkStyle: C2ChipCheckmarkStyle.round,
+                                borderWidth: 2,
+                                borderRadius: BorderRadiusGeometry.circular(25),
+                              ),
+                              hoveredStyle: C2ChipStyle.toned(
+                                borderColor: AppTheme.primary,
+                                borderWidth: 2,
+                                borderOpacity: 1,
+                                borderStyle: BorderStyle.solid,
                               ),
                             ),
                             choiceItems: C2Choice.listFrom<Tag, Tag>(

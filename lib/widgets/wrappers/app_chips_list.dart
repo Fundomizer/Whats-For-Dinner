@@ -36,7 +36,7 @@ class AppTagsList extends StatefulWidget {
     this.direction = Axis.horizontal,
     this.runAlignment = WrapAlignment.start,
     this.textDirection = TextDirection.ltr,
-    this.verticalDirection = VerticalDirection.up,
+    this.verticalDirection = VerticalDirection.down,
   });
 
   @override
