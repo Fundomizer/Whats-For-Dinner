@@ -48,13 +48,20 @@ class _RouletteScreenState extends State<RouletteScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             spacing: 8,
             children: [
-              Row(
-                children: [
-                  Text(
-                    "Don't know what to cook? Try doing a roulette",
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "Don't know what to cook? Try doing a roulette",
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Row(
                 spacing: 5,
@@ -127,9 +134,25 @@ class _RouletteScreenState extends State<RouletteScreen> {
                               "My oh my! No recipes found. Try adding more recipes or fixing your filters",
                             )
                           else
-                            Container(
-                              margin: EdgeInsets.symmetric(horizontal: 100),
-                              child: recipeCarousel(data, context),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final double margin;
+
+                                if (constraints.maxWidth < 300) {
+                                  margin = 0;
+                                } else if (constraints.maxWidth < 600) {
+                                  margin = 50;
+                                } else {
+                                  margin = 100;
+                                }
+
+                                return Container(
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: margin,
+                                  ),
+                                  child: recipeCarousel(data, context),
+                                );
+                              },
                             ),
                           ValueListenableBuilder(
                             valueListenable: isSpinning,
