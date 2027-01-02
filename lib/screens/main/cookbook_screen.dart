@@ -133,6 +133,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                           const Text("Showing recipe's tagged with:"),
                           AppTagsList(
                             chosenTags: _viewModel.chosenFilters,
+                            onDelete: _viewModel.removeFilter,
                             trailing: AppButton(
                               variant: AppButtonVariants.shapeless,
                               label: Text(

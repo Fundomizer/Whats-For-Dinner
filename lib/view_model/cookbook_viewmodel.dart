@@ -74,6 +74,11 @@ class CookbookViewmodel extends ChangeNotifier {
     listView.value = view.first;
   }
 
+  void removeFilter(Tag tag) {
+    chosenFilters.remove(tag);
+    notifyListeners();
+  }
+
   void clearFilters() {
     chosenFilters.clear();
     notifyListeners();
