@@ -27,8 +27,6 @@ class CookbookScreen extends StatefulWidget {
 
 class _CooksookScreenState extends State<CookbookScreen> {
   final CookbookViewmodel _viewModel = CookbookViewmodel();
-  final double searchRowHeight = 50;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,7 +44,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
           spacing: 8,
           children: [
             SizedBox(
-              height: searchRowHeight,
+              height: 50,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -101,7 +99,7 @@ class _CooksookScreenState extends State<CookbookScreen> {
                     valueListenable: _viewModel.listView,
                     builder: (context, value, child) {
                       return AppSegmentedButton<bool>(
-                        height: searchRowHeight,
+                        expandedInsets: null,
                         segments: [
                           const ButtonSegment(
                             value: true,
